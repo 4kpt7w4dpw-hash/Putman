@@ -8,7 +8,7 @@
 
 Lấy cảm hứng từ Postman. Viết bằng Rust.
 
-[**Tải về**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Tính năng](#tính-năng) · [Dòng lệnh](#dòng-lệnh) · [English](README.md)
+[**Tải về**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Tính năng](#tính-năng) · [Server riêng cho nhóm](#server-riêng-cho-nhóm) · [Dòng lệnh](#dòng-lệnh) · [English](README.md)
 
 </div>
 
@@ -50,6 +50,27 @@ Lấy cảm hứng từ Postman. Viết bằng Rust.
 **Mang dữ liệu cũ sang**
 - Nhập từ Postman, OpenAPI 3, HAR, Bruno và cURL
 - Xuất ra Postman v2.1 và OpenAPI 3
+
+## Server riêng cho nhóm
+
+PutMan chạy độc lập trên máy bạn. Khi cần làm việc chung, bạn cài **putman-server** lên máy chủ của mình. Collection của nhóm được lưu ở đó, không nằm trên dịch vụ của bên khác.
+
+- Workspace chung cho collection và environment, tự động đồng bộ
+- Phân quyền Owner, Editor, Viewer và mời người mới bằng mã
+- Nhật ký hoạt động cho biết ai đã sửa gì
+- Vault và environment "Local" không bao giờ được tải lên
+
+Bạn cần Docker và một tên miền trỏ về máy chủ. HTTPS được cài tự động.
+
+```bash
+git clone https://github.com/4kpt7w4dpw-hash/Putman.git
+cd Putman/putman-server
+cp .env.example .env            # đặt PUTMAN_DOMAIN là tên miền của bạn
+docker compose up -d --build
+docker compose logs putman      # hiện mã để tạo tài khoản đầu tiên
+```
+
+Trong PutMan, bấm nút tài khoản ở góc trên bên phải, chọn **Create account** rồi nhập địa chỉ server. Xem thêm [hướng dẫn server](putman-server/README.md) về sao lưu, cấu hình và cách chạy không cần Docker.
 
 ## Dòng lệnh
 

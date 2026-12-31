@@ -12,7 +12,7 @@ Inspired by Postman. Written in Rust.
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E7BFF)](LICENSE)
 ![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-555)
 
-[**Download**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Features](#features) · [Command line](#command-line) · [Build from source](#build-from-source) · [Tiếng Việt](README.vi.md)
+[**Download**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Features](#features) · [Team server](#your-own-team-server) · [Command line](#command-line) · [Build from source](#build-from-source) · [Tiếng Việt](README.vi.md)
 
 </div>
 
@@ -66,6 +66,27 @@ PutMan is not signed with a paid developer certificate yet, so your system may w
 |---|---|
 | <img src="docs/img/tests.jpg" alt="Test script and its passing results"> | <img src="docs/img/runner.jpg" alt="Collection Runner report with 8 passed requests"> |
 
+## Your own team server
+
+PutMan works alone on your computer. When you want to share, run **putman-server** on a machine you control. Your team's collections are stored there, not in someone else's cloud.
+
+- Shared workspaces for collections and environments, synced automatically
+- Owner, Editor and Viewer roles, with invite codes for new people
+- An activity log that shows who changed what
+- Your Vault and your "Local" environment are never uploaded
+
+You need Docker and a domain that points to the machine. HTTPS is set up for you.
+
+```bash
+git clone https://github.com/4kpt7w4dpw-hash/Putman.git
+cd Putman/putman-server
+cp .env.example .env            # set PUTMAN_DOMAIN to your domain
+docker compose up -d --build
+docker compose logs putman      # shows the code for the first account
+```
+
+In PutMan, click the account button at the top right, choose **Create account** and enter your server's address. The [server guide](putman-server/README.md) covers backups, settings and running without Docker.
+
 ## Command line
 
 The same app runs collections in a terminal or in CI. It exits with an error code when a test fails.
@@ -77,7 +98,7 @@ putman run collection.json --reporter junit --out report.xml
 
 ## Privacy
 
-Collections, environments and history are stored as files on your computer. PutMan needs no sign-in. Usage statistics are off unless you turn them on in Settings.
+Collections, environments and history are stored as files on your computer. PutMan needs no sign-in. An account is only for a team server, and you choose which server that is. Usage statistics are off unless you turn them on in Settings.
 
 ## Build from source
 
