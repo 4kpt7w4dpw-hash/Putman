@@ -167,7 +167,8 @@ fn run(line: &str) {
         let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
         let mut c = crate::core::background_command(shell);
         // Aliases and functions come from the profile. The mark also comes after `exit`.
-        c.args(["-lc", &format!("trap 'c=$?; printf \"{MARK}%s\\n\" \"$c\"; pwd; env -0' EXIT\n{line}")]);
+        // Bash on Linux gives 0 for a command that Stop ended, unless INT has its own trap.
+        c.args(["-lc", &format!("trap 'c=$?; printf \"{MARK}%s\\n\" \"$c\"; pwd; env -0' EXIT\ntrap 'exit 130' INT\n{line}")]);
         c
     };
     let done = with(|t| {
