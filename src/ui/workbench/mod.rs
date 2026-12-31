@@ -3142,21 +3142,9 @@ pub fn Workbench() -> Element {
                     Some(Action::PasteCurl) => {
                         let parent = active_collection_id();
                         spawn(async move {
-                            let script = r#"
-                                (async () => {
-                                    try {
-                                        return await navigator.clipboard.readText();
-                                    } catch (e) {
-                                        return "";
-                                    }
-                                })()
-                            "#;
-                            let trimmed = document::eval(script)
-                                .await
-                                .ok()
-                                .and_then(|v| v.as_str().map(|s| s.trim().to_string()))
-                                .unwrap_or_default();
+                            let trimmed = crate::ui::read_clipboard().await.unwrap_or_default().trim().to_string();
                             if trimmed.is_empty() {
+                                status_msg.set("the clipboard has no text".into());
                                 return;
                             }
                             if let Ok(mut imported) = import_curl(&trimmed) {

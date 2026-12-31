@@ -392,26 +392,15 @@ pub fn RequestBuilder(
                 on_input: {
                     move |url: String| {
                         let cur_draft = live_draft.peek().clone();
-                        let trimmed = url.trim_start_matches(|c: char| c.is_whitespace() || c == '#');
-                        let lower_head: String = trimmed.chars().take(12).collect::<String>().to_ascii_lowercase();
-                        // Smart cURL Paste detection (case-insensitive, supports curl / curl.exe / multiline)
-                        if lower_head.starts_with("curl ")
-                            || lower_head.starts_with("curl\t")
-                            || lower_head.starts_with("curl\n")
-                            || lower_head.starts_with("curl\r")
-                            || lower_head.starts_with("curl.exe ")
-                        {
-                            if let Ok(mut imported) = crate::core::impex::import_curl(trimmed) {
+                        // A pasted cURL command fills the whole request.
+                        if crate::core::curl_import::looks_like_curl(&url) {
+                            if let Ok(mut imported) = crate::core::impex::import_curl(&url) {
                                 imported.id = cur_draft.id;
                                 if !cur_draft.name.trim().is_empty()
                                     && cur_draft.name != "New Request"
                                     && cur_draft.name != "Untitled"
                                 {
                                     imported.name = cur_draft.name.clone();
-                                }
-                                if imported.url.contains('?') && imported.params.is_empty() {
-                                    let (_, params) = crate::core::extract_url_query_params(&imported.url);
-                                    imported.params = params;
                                 }
                                 imported.path_params = crate::core::sync_path_params(
                                     &imported.url,

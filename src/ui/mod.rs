@@ -88,6 +88,64 @@ pub(crate) fn copy_to_clipboard(text: &str) {
     }
 }
 
+/// Text on the clipboard. WebView2 serves the app over `http://`, where pages have no
+/// `navigator.clipboard`, so Windows is asked directly.
+pub(crate) async fn read_clipboard() -> Option<String> {
+    #[cfg(target_os = "windows")]
+    {
+        read_clipboard_windows()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let text = dioxus::prelude::document::eval("return await navigator.clipboard.readText();").await;
+        text.ok().and_then(|v| v.as_str().map(str::to_string))
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn read_clipboard_windows() -> Option<String> {
+    use std::ffi::c_void;
+    const CF_UNICODETEXT: u32 = 13;
+
+    #[link(name = "user32")]
+    extern "system" {
+        fn OpenClipboard(hWndNewOwner: *mut c_void) -> i32;
+        fn CloseClipboard() -> i32;
+        fn GetClipboardData(uFormat: u32) -> *mut c_void;
+    }
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn GlobalLock(hMem: *mut c_void) -> *mut c_void;
+        fn GlobalUnlock(hMem: *mut c_void) -> i32;
+        fn GlobalSize(hMem: *mut c_void) -> usize;
+    }
+
+    // Another program may hold the clipboard for a moment.
+    let opened = (0..5).any(|i| {
+        if i > 0 {
+            std::thread::sleep(std::time::Duration::from_millis(5));
+        }
+        unsafe { OpenClipboard(std::ptr::null_mut()) != 0 }
+    });
+    if !opened {
+        return None;
+    }
+    // The handle stays owned by the clipboard and is valid until it is closed.
+    unsafe {
+        let mem = GetClipboardData(CF_UNICODETEXT);
+        let ptr = if mem.is_null() { std::ptr::null() } else { GlobalLock(mem) as *const u16 };
+        let text = (!ptr.is_null()).then(|| {
+            let all = std::slice::from_raw_parts(ptr, GlobalSize(mem) / 2);
+            let end = all.iter().position(|c| *c == 0).unwrap_or(all.len());
+            let text = String::from_utf16_lossy(&all[..end]);
+            GlobalUnlock(mem);
+            text
+        });
+        CloseClipboard();
+        text
+    }
+}
+
 #[cfg(target_os = "windows")]
 fn copy_text_to_clipboard_windows(text: &str) -> bool {
     use std::ffi::c_void;

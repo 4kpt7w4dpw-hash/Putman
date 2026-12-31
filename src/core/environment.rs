@@ -4,6 +4,8 @@ use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 use uuid::Uuid;
 
+use super::import_formats::value_to_string;
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct EnvVar {
     pub key: String,
@@ -139,7 +141,10 @@ fn merge_env_into(existing: &mut Environment, incoming: Environment) {
             .iter_mut()
             .find(|v| v.key.trim() == iv.key.trim())
         {
-            ev.initial_value = iv.initial_value;
+            // Exports often leave values out; that does not empty the ones already here.
+            if !iv.initial_value.is_empty() {
+                ev.initial_value = iv.initial_value;
+            }
             if !iv.current_value.is_empty() || ev.current_value.is_empty() {
                 ev.current_value = iv.current_value;
             }
@@ -276,20 +281,13 @@ pub fn import_environment_json(text: &str) -> Result<Environment, String> {
         if key.is_empty() {
             continue;
         }
-        let value = v
-            .get("value")
-            .and_then(|x| x.as_str())
-            .unwrap_or("")
-            .to_string();
+        let text = |name: &str| Some(value_to_string(v.get(name))).filter(|t| !t.is_empty());
+        let value = text("value").or_else(|| text("currentValue")).unwrap_or_default();
         let enabled = v.get("enabled").and_then(|e| e.as_bool()).unwrap_or(true);
         let mut ev = EnvVar::new(key, value);
         // Postman / PutMan redacted exports may supply separate `initialValue` or `initial`
-        if let Some(init) = v
-            .get("initialValue")
-            .or_else(|| v.get("initial"))
-            .and_then(|x| x.as_str())
-        {
-            ev.initial_value = init.to_string();
+        if let Some(init) = v.get("initialValue").or_else(|| v.get("initial")).filter(|x| !x.is_null()) {
+            ev.initial_value = value_to_string(Some(init));
         }
         ev.enabled = enabled;
         env.values.push(ev);
@@ -419,6 +417,13 @@ mod tests {
         assert_eq!(store[0].values.iter().find(|v| v.key == "baseUrl").unwrap().current_value, "https://new.api");
         assert_eq!(store[0].values.iter().find(|v| v.key == "secret").unwrap().current_value, "local-override");
         assert_eq!(store[0].values.iter().find(|v| v.key == "apiKey").unwrap().current_value, "k-1");
+
+        // Someone who follows the shared value keeps it when a file comes without values.
+        store[0].values[0].current_value.clear();
+        let mut empty = Environment::new("Production");
+        empty.values.push(EnvVar::new("baseUrl", ""));
+        upsert_environments(&mut store, vec![empty]);
+        assert_eq!(store[0].values[0].effective(), "https://new.api");
     }
 
     #[test]

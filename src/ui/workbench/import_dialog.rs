@@ -115,7 +115,12 @@ fn describe(st: WorkbenchState, name: String, result: &Result<ImportBundle, Stri
         parts.push(Part { on: true, kind: Kind::Collection(i), name: c.name.clone(), about: format!("{n} {}", if n == 1 { "request" } else { "requests" }), exists: cols.iter().any(|x| x.id == c.id || same(&x.name, &c.name)) });
     }
     for (i, e) in bundle.environments.iter().enumerate() {
-        parts.push(Part { on: true, kind: Kind::Environment(i), name: e.name.clone(), about: format!("{} variables", e.values.len()), exists: envs.iter().any(|x| x.id == e.id || same(&x.name, &e.name)) });
+        let empty = e.values.iter().filter(|v| v.effective().is_empty()).count();
+        let mut about = format!("{} variables", e.values.len());
+        if empty > 0 {
+            about.push_str(&format!(", {empty} without a value in the file"));
+        }
+        parts.push(Part { on: true, kind: Kind::Environment(i), name: e.name.clone(), about, exists: envs.iter().any(|x| x.id == e.id || same(&x.name, &e.name)) });
     }
     if !bundle.globals.is_empty() {
         parts.push(Part { on: true, kind: Kind::Globals, name: "Global variables".into(), about: format!("{} variables", bundle.globals.len()), exists: false });

@@ -62,8 +62,6 @@ pub fn EnvEditor(st: WorkbenchState, id: Uuid) -> Element {
     let mut filter = use_signal(String::new);
     let mut menu = use_signal(|| false);
     let mut confirm_delete = use_signal(|| false);
-    // Row whose own value is being typed: it stays visible even while it equals the shared one.
-    let mut typing = use_signal(|| None::<usize>);
     let envs = st.environments.read();
     let Some(env) = envs.iter().find(|e| e.id == id) else { return rsx! {} };
 
@@ -245,7 +243,6 @@ pub fn EnvEditor(st: WorkbenchState, id: Uuid) -> Element {
                                 let secret = looks_like_secret_key(&row.key);
                                 let own = row.is_overridden();
                                 let can_share = own && !read_only && !secret;
-                                let own_text = if own || typing() == Some(i) { row.current_value.clone() } else { String::new() };
                                 let own_hint = if row.initial_value.is_empty() { "Value".to_string() } else { row.initial_value.clone() };
                                 rsx! {
                                     tr { key: "{id}-{i}", class: if row.enabled { "" } else { "env-row-off" },
@@ -278,7 +275,7 @@ pub fn EnvEditor(st: WorkbenchState, id: Uuid) -> Element {
                                         td {
                                             VarHoverInput {
                                                 class: "kv-var-input".to_string(),
-                                                value: own_text,
+                                                value: row.current_value.clone(),
                                                 placeholder: own_hint,
                                                 input_id: format!("env-own-{id}-{i}"),
                                                 vars: vars.clone(),
@@ -286,7 +283,6 @@ pub fn EnvEditor(st: WorkbenchState, id: Uuid) -> Element {
                                                     if is_new && val.is_empty() {
                                                         return;
                                                     }
-                                                    typing.set(Some(i));
                                                     // Empty means: use the shared value.
                                                     edit(Box::new(move |e| row_at(e, i).current_value = val));
                                                 },
@@ -312,8 +308,8 @@ pub fn EnvEditor(st: WorkbenchState, id: Uuid) -> Element {
                                                         edit(Box::new(move |e| {
                                                             let row = row_at(e, i);
                                                             // Someone without a value of their own follows the shared one.
-                                                            if !row.is_overridden() {
-                                                                row.current_value.clear();
+                                                            if !row.current_value.is_empty() && !row.is_overridden() {
+                                                                row.current_value = val.clone();
                                                             }
                                                             row.initial_value = val;
                                                         }));

@@ -19,6 +19,7 @@ pub mod collection;
 pub mod console;
 pub mod cookies;
 pub mod diagnose;
+pub mod curl_import;
 pub mod digest;
 pub mod doc_gen;
 pub mod dynamic_vars;

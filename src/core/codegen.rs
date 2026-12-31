@@ -123,7 +123,8 @@ fn url_with_params(draft: &RequestDraft) -> String {
 }
 
 fn url_without_auth(draft: &RequestDraft) -> String {
-    let mut url = crate::core::substitute_path_params(&draft.url, &draft.path_params);
+    let full = super::request::with_default_scheme(&draft.url, draft.protocol);
+    let mut url = crate::core::substitute_path_params(&full, &draft.path_params);
     let enabled_params: Vec<_> = draft
         .params
         .iter()
@@ -178,7 +179,7 @@ fn url_without_auth(draft: &RequestDraft) -> String {
     url
 }
 
-fn enc(s: &str) -> String {
+pub(crate) fn enc(s: &str) -> String {
     let mut out = String::new();
     let bytes = s.as_bytes();
     let mut i = 0;
@@ -192,10 +193,13 @@ fn enc(s: &str) -> String {
             }
         }
         let b = bytes[i];
+        // Already an escape, such as `%20`.
+        let escape = b == b'%' && bytes.get(i + 1..i + 3).is_some_and(|h| h.iter().all(u8::is_ascii_hexdigit));
         match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
                 out.push(b as char)
             }
+            _ if escape => out.push('%'),
             _ => out.push_str(&format!("%{b:02X}")),
         }
         i += 1;

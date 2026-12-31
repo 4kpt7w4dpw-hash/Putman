@@ -80,13 +80,13 @@ impl ImportBundle {
 /// Auto-detect format (Yaak, Bruno JSON, `.bru`, Postman Collection/Env/Globals/Dump,
 /// OpenAPI 3, HAR, cURL) and route each item into its PutMan category.
 pub fn import_auto_bundle(text: &str) -> Result<ImportBundle, ImpexError> {
-    let trimmed = text.trim();
+    // Files saved on Windows may start with a byte order mark.
+    let trimmed = text.trim_start_matches('\u{feff}').trim();
     if trimmed.is_empty() {
         return Err(ImpexError::Unsupported("empty input".into()));
     }
 
-    let lower_head = trimmed.chars().take(64).collect::<String>().to_ascii_lowercase();
-    if lower_head.starts_with("curl ") || lower_head.starts_with("curl\n") || lower_head == "curl" {
+    if super::curl_import::looks_like_curl(trimmed) {
         let req = import_curl(trimmed)?;
         let mut col = Collection::new("cURL import");
         col.add_request(req);
@@ -316,8 +316,8 @@ fn import_postman_globals(root: &Value) -> Result<ImportBundle, ImpexError> {
 
 fn import_postman_env_bundle(text: &str, root: &Value) -> Result<ImportBundle, ImpexError> {
     let mut env = import_environment_json(text).map_err(ImpexError::Unsupported)?;
-    let mut vault_secrets = Vec::new();
-    let mut secret_keys = HashSet::new();
+    // Requests use a secret as `{{key}}` too, so it stays in the environment, as a value that is
+    // never shared.
     if let Some(values) = root.get("values").and_then(|v| v.as_array()) {
         for v in values {
             let is_secret = v
@@ -325,20 +325,18 @@ fn import_postman_env_bundle(text: &str, root: &Value) -> Result<ImportBundle, I
                 .and_then(|t| t.as_str())
                 .is_some_and(|t| t.eq_ignore_ascii_case("secret"));
             if is_secret {
-                if let Some(key) = v.get("key").and_then(|k| k.as_str()).filter(|s| !s.is_empty()) {
-                    let val = value_to_string(v.get("value"));
-                    vault_secrets.push((key.to_string(), val));
-                    secret_keys.insert(key.to_string());
+                let key = v.get("key").and_then(|k| k.as_str()).unwrap_or_default();
+                for ev in env.values.iter_mut().filter(|ev| ev.key == key) {
+                    if ev.current_value.is_empty() {
+                        ev.current_value = std::mem::take(&mut ev.initial_value);
+                    }
+                    ev.initial_value.clear();
                 }
             }
         }
     }
-    if !secret_keys.is_empty() {
-        env.values.retain(|ev| !secret_keys.contains(&ev.key));
-    }
     Ok(ImportBundle {
         environments: vec![env],
-        vault_secrets,
         source_format: "Postman".into(),
         ..Default::default()
     })
@@ -1488,7 +1486,7 @@ fn bru_blocks_to_request(blocks: &[(String, String)], fallback_name: &str) -> Re
 // Shared JSON Utilities
 // ---------------------------------------------------------------------------
 
-fn value_to_string(val: Option<&Value>) -> String {
+pub(super) fn value_to_string(val: Option<&Value>) -> String {
     match val {
         Some(Value::String(s)) => s.clone(),
         Some(Value::Null) | None => String::new(),
@@ -1557,6 +1555,30 @@ mod tests {
             bundle.vault_secrets,
             vec![("master_secret".into(), "s3cr3t".into())]
         );
+    }
+
+    #[test]
+    fn postman_environment_keeps_every_value() {
+        let text = "\u{feff}".to_string() + r#"{
+            "name": "Dev", "_postman_variable_scope": "environment",
+            "values": [
+                { "key": "host", "value": "47.0.0.1", "enabled": true, "type": "default" },
+                { "key": "port", "value": 8080, "enabled": true },
+                { "key": "debug", "value": true, "enabled": true },
+                { "key": "none", "value": null, "enabled": true },
+                { "key": "kept", "value": "", "currentValue": "mine", "initialValue": "team" },
+                { "key": "api_token", "value": "s3cr3t", "enabled": true, "type": "secret" }
+            ]
+        }"#;
+        let bundle = import_auto_bundle(&text).unwrap();
+        assert!(bundle.vault_secrets.is_empty());
+        let env = &bundle.environments[0];
+        let map = env.to_map();
+        for (k, v) in [("host", "47.0.0.1"), ("port", "8080"), ("debug", "true"), ("none", ""), ("kept", "mine"), ("api_token", "s3cr3t")] {
+            assert_eq!(map[k], v, "{k}");
+        }
+        assert_eq!(env.values[4].initial_value, "team");
+        assert!(env.values[5].initial_value.is_empty(), "a secret is not a shared value");
     }
 
     #[test]

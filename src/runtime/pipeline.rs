@@ -487,7 +487,7 @@ pub fn connection_auth(
     url: &str,
 ) -> Result<(String, Vec<(String, String)>), String> {
     let mut draft = resolve_draft(req, ctx, None);
-    draft.url = url.to_string();
+    draft.url = crate::core::request::with_default_scheme(url, req.protocol);
     inject_auth(&mut draft, &mut Vec::new()).map_err(|e| e.to_string())?;
     let headers = draft
         .headers
@@ -566,7 +566,7 @@ fn build_url(draft: &RequestDraft) -> Result<String, SendError> {
                     draft
                         .params
                         .iter()
-                        .any(|p| !p.key.is_empty() && (p.key == *ek || urlencoding_encode(&p.key) == *ek))
+                        .any(|p| !p.key.is_empty() && (p.key == *ek || query_encode(&p.key) == *ek))
                 });
 
             if all_in_draft {
@@ -579,8 +579,8 @@ fn build_url(draft: &RequestDraft) -> Result<String, SendError> {
                 let missing = enabled
                     .into_iter()
                     .filter(|p| {
-                        let enc_k = urlencoding_encode(&p.key);
-                        let enc_v = urlencoding_encode(&p.value);
+                        let enc_k = query_encode(&p.key);
+                        let enc_v = query_encode(&p.value);
                         !existing_pairs.iter().any(|(ek, ev)| {
                             (*ek == p.key || *ek == enc_k) && (*ev == p.value || *ev == enc_v)
                         })
@@ -598,8 +598,8 @@ fn build_url(draft: &RequestDraft) -> Result<String, SendError> {
             .map(|p| {
                 format!(
                     "{}={}",
-                    urlencoding_encode(&p.key),
-                    urlencoding_encode(&p.value)
+                    query_encode(&p.key),
+                    query_encode(&p.value)
                 )
             })
             .collect::<Vec<_>>()
@@ -621,6 +621,9 @@ fn build_url(draft: &RequestDraft) -> Result<String, SendError> {
     }
     Ok(url_base)
 }
+
+/// Query text as typed: what is already an escape such as `%20` is not encoded again.
+use crate::core::codegen::enc as query_encode;
 
 fn urlencoding_encode(s: &str) -> String {
     let mut out = String::new();
@@ -1281,6 +1284,11 @@ pub fn send_request_with_options(
     }
 
     // 3. Build URL with params & prepare body before signing auth (SigV4/OAuth1/Hawk/EdgeGrid)
+    let full = crate::core::request::with_default_scheme(&resolved.url, crate::core::RequestProtocol::Http);
+    if full != resolved.url.trim() {
+        log.push(format!("url: no scheme given, using {}://", full.split("://").next().unwrap_or_default()));
+    }
+    resolved.url = full;
     let url = build_url(&resolved)?;
     ensure_absolute_http_url(&url, &draft.url)?;
     resolved.url = url.clone();
@@ -1917,6 +1925,27 @@ mod tests {
     }
 
     #[test]
+    fn an_address_without_scheme_is_sent() {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let at = listener.local_addr().unwrap().to_string();
+        let server = std::thread::spawn(move || {
+            let (mut s, _) = listener.accept().unwrap();
+            let mut buf = [0u8; 2048];
+            let n = s.read(&mut buf).unwrap();
+            s.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok").unwrap();
+            String::from_utf8_lossy(&buf[..n]).into_owned()
+        });
+        let mut ctx = VariableContext::default();
+        ctx.environment.insert("host".into(), at.clone());
+        let draft = RequestDraft { url: "{{host}}/ping?a=1".into(), ..Default::default() };
+        let res = send_request(&draft, &mut ctx).unwrap();
+        assert_eq!((res.status, res.body.as_str()), (200, "ok"));
+        assert_eq!(res.resolved_url, format!("http://{at}/ping?a=1"));
+        assert!(server.join().unwrap().starts_with("GET /ping?a=1 "));
+    }
+
+    #[test]
     fn ensure_url_accepts_https() {
         ensure_absolute_http_url("https://httpbin.org/get", "https://httpbin.org/get").unwrap();
     }
@@ -2120,6 +2149,16 @@ mod tests {
         };
         d3.params.push(KeyValue::new("limit", "10"));
         assert_eq!(build_url(&d3).unwrap(), "https://api.com/items?sort=desc&limit=10");
+    }
+
+    #[test]
+    fn escapes_of_a_pasted_address_are_not_encoded_twice() {
+        let url = "https://api.com/s?q=a%20b&f%5Bx%5D=%C3%A9&t=1+2";
+        let d = crate::core::impex::import_curl(&format!("curl '{url}'")).unwrap();
+        assert!(d.params.iter().any(|p| p.key == "q"));
+        assert_eq!(build_url(&d).unwrap(), url.replace('+', "%20"));
+        let typed = RequestDraft { params: vec![KeyValue::new("q", "50% é")], url: "https://api.com/s".into(), ..Default::default() };
+        assert_eq!(build_url(&typed).unwrap(), "https://api.com/s?q=50%25%20%C3%A9");
     }
 
     #[test]

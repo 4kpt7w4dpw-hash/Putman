@@ -1,5 +1,30 @@
 [
   {
+    "version": "0.3.1",
+    "date": "2026-12-31",
+    "headline": "Easier imports and addresses",
+    "summary": "Paste any cURL command, leave out http://, and import environments with all their values.",
+    "sections": [
+      {
+        "title": "Improvements",
+        "kind": "feature",
+        "items": [
+          "Addresses work without a scheme: IP addresses, local names and ports use http://, public domains use https://",
+          "The import window tells how many variables have no value in the file"
+        ]
+      },
+      {
+        "title": "Fixes",
+        "kind": "fix",
+        "items": [
+          "cURL commands copied on Windows (cmd and PowerShell) fill the request, with every header and the body",
+          "Paste cURL from the clipboard works on Windows",
+          "Imported environments show their values, and keep numbers, booleans and secrets"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-12-31",
     "headline": "First PutMan release",

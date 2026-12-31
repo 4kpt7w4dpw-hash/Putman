@@ -254,8 +254,7 @@ pub fn SetVariableMenu(st: WorkbenchState) -> Element {
                         class: "menu-item",
                         onclick: move |_| {
                             spawn(async move {
-                                let text = document::eval("return await navigator.clipboard.readText();").await;
-                                match text.ok().and_then(|v| v.as_str().map(str::to_string)) {
+                                match crate::ui::read_clipboard().await {
                                     Some(text) => replace_picked(&text),
                                     None => st.notify("Could not read the clipboard. Paste with the keyboard instead.", ToastLevel::Warn),
                                 }

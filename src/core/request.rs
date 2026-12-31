@@ -1181,6 +1181,42 @@ pub(crate) fn url_path_byte_range(url: &str) -> (usize, usize) {
     (start, end)
 }
 
+/// Adds the scheme to an address typed without one, such as `47.0.0.1:8080/a`. IP addresses,
+/// local names and ports get `http`, public domains `https`. What has a scheme, or no host yet
+/// (a path, an unresolved `{{variable}}`), stays as it is.
+pub fn with_default_scheme(url: &str, protocol: RequestProtocol) -> String {
+    let t = url.trim();
+    let (plain, tls) = match protocol {
+        RequestProtocol::WebSocket | RequestProtocol::GraphqlWs => ("ws", "wss"),
+        // These read addresses without a scheme on their own.
+        RequestProtocol::Grpc | RequestProtocol::Mqtt => return t.to_string(),
+        _ => ("http", "https"),
+    };
+    let authority = t.split(['/', '?', '#']).next().unwrap_or_default();
+    let place = authority.rsplit_once('@').map_or(authority, |(_, p)| p);
+    if place.contains("{{") || place.contains(char::is_whitespace) {
+        return t.to_string();
+    }
+    let (host, port) = match place.rsplit_once(':') {
+        Some((h, p)) if !p.contains(']') => (h, Some(p)),
+        _ => (place, None),
+    };
+    // `https:` of `https://…` ends here: its port is empty.
+    if host.is_empty() || port.is_some_and(|p| p.parse::<u16>().is_err()) {
+        return t.to_string();
+    }
+    let host = host.to_ascii_lowercase();
+    let last = host.rsplit('.').next().unwrap_or_default();
+    let local = !host.contains('.')
+        || host.parse::<std::net::Ipv4Addr>().is_ok()
+        || matches!(last, "local" | "localhost" | "test" | "internal" | "lan" | "home" | "corp" | "intranet");
+    let secure = match port {
+        Some(p) => matches!(p, "443" | "8443"),
+        None => !local,
+    };
+    format!("{}://{t}", if secure { tls } else { plain })
+}
+
 /// Extract path variable keys from a URL (e.g. `/cabinets/:cabinetID/stats` -> `["cabinetID"]`).
 /// Ignores `{{...}}` template variables, port numbers, query strings, and fragments.
 pub fn extract_path_param_keys(url: &str) -> Vec<String> {
@@ -1279,6 +1315,30 @@ pub fn substitute_path_params(url: &str, path_params: &[KeyValue]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_missing_scheme_is_added() {
+        let http = |u: &str| with_default_scheme(u, RequestProtocol::Http);
+        for (typed, full) in [
+            ("47.0.0.1", "http://47.0.0.1"),
+            (" 47.0.0.1:8080/a?b=1 ", "http://47.0.0.1:8080/a?b=1"),
+            ("localhost:3000/x", "http://localhost:3000/x"),
+            ("[::1]:80/x", "http://[::1]:80/x"),
+            ("me:pw@10.0.0.2/x", "http://me:pw@10.0.0.2/x"),
+            ("printer.local", "http://printer.local"),
+            ("api.example.com:8080", "http://api.example.com:8080"),
+            ("api.example.com/cb?to=https://b.dev", "https://api.example.com/cb?to=https://b.dev"),
+            ("47.0.0.1:443", "https://47.0.0.1:443"),
+        ] {
+            assert_eq!(http(typed), full);
+        }
+        for same in ["", "http://a.dev", "HTTPS://a.dev:1/x", "ftp://a.dev", "/auth/login", "?a=1", "{{base}}/a", "{{host}}:80/a", ":id/a", "a b"] {
+            assert_eq!(http(same), same);
+        }
+        assert_eq!(with_default_scheme("127.0.0.1:9/ws", RequestProtocol::WebSocket), "ws://127.0.0.1:9/ws");
+        assert_eq!(with_default_scheme("echo.dev", RequestProtocol::GraphqlWs), "wss://echo.dev");
+        assert_eq!(with_default_scheme("localhost:50051", RequestProtocol::Grpc), "localhost:50051");
+    }
 
     #[test]
     fn descriptions_survive_url_edits_and_old_files() {
