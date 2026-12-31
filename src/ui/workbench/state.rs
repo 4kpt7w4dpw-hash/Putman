@@ -1393,15 +1393,15 @@ impl WorkbenchState {
         summary
     }
 
-    /// Immediately flush view/settings state to disk without rewriting multi-MB collections.
+    /// Immediately flush view/settings state to disk without rewriting multi-MB collections,
+    /// unless a save of them was still waiting.
     pub fn persist_view_now(&mut self) {
-        {
+        let (cloud, collections_dirty) = {
             let mut pending = SAVE_PENDING.lock().unwrap_or_else(|e| e.into_inner());
             pending.gen = pending.gen.wrapping_add(1);
-            pending.cloud = false;
-            pending.collections_dirty = false;
-        }
-        self.write_snapshot(false, false);
+            (std::mem::take(&mut pending.cloud), std::mem::take(&mut pending.collections_dirty))
+        };
+        self.write_snapshot(cloud, collections_dirty);
     }
 
     /// Immediately flush collections + view state to disk, cancelling any pending debounce timer.
@@ -1425,7 +1425,8 @@ impl WorkbenchState {
             pending.gen
         };
         let mut st = *self;
-        spawn(async move {
+        // Not tied to the caller: a dialog that changes something and closes would cancel its own save.
+        dioxus::core::spawn_forever(async move {
             tokio::time::sleep(Duration::from_millis(400)).await;
             let (do_cloud, include_collections) = {
                 let mut pending = SAVE_PENDING.lock().unwrap_or_else(|e| e.into_inner());
@@ -1511,7 +1512,7 @@ impl WorkbenchState {
                         };
                         let envs = (self.environments)();
                         st.cloud_busy.set(true);
-                        spawn(async move {
+                        dioxus::core::spawn_forever(async move {
                             let res = tokio::task::spawn_blocking(move || {
                                 let r = sync_on_save(
                                     &root,

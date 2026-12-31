@@ -1,5 +1,27 @@
 [
   {
+    "version": "0.3.2",
+    "date": "2026-12-31",
+    "headline": "Nothing you import or type gets lost",
+    "summary": "Imports are always saved, and variable values are saved while you type.",
+    "sections": [
+      {
+        "title": "Improvements",
+        "kind": "feature",
+        "items": [
+          "The value of a variable is saved while you type it in the request, without a Save button"
+        ]
+      },
+      {
+        "title": "Fixes",
+        "kind": "fix",
+        "items": [
+          "Imported collections and environments are still there after a restart"
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.1",
     "date": "2026-12-31",
     "headline": "Easier imports and addresses",

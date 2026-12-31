@@ -485,6 +485,22 @@ pub(super) fn VarHoverPopover(
             popover.set(None);
         }
     };
+    // A known variable is saved while its value is typed. A new one has no place yet: it is added
+    // to the selected scope when the field loses focus.
+    let save_typed = {
+        let info = info.clone();
+        move |value: String| {
+            if !info.is_unresolved() && info.scope != VarResolveScope::Dynamic {
+                on_var_edit.call(VarEditEvent::Save {
+                    name: info.name.clone(),
+                    raw: info.raw.clone(),
+                    scope: info.scope,
+                    value,
+                });
+            }
+        }
+    };
+    let unresolved = info.is_unresolved();
     rsx! {
         if editing() {
             DismissBackdrop {
@@ -536,11 +552,22 @@ pub(super) fn VarHoverPopover(
                     editing.set(true);
                     cancel_dismiss(dismiss_gen);
                 },
-                onblur: move |_| {
-                    editing.set(false);
-                    schedule_dismiss(popover, dismiss_gen, editing, over_popover);
+                onblur: {
+                    let mut submit_edit = submit_edit.clone();
+                    move |_| {
+                        // Closing the popover also ends here, with nothing left to add.
+                        if unresolved && popover.peek().is_some() && !draft.peek().is_empty() {
+                            submit_edit(draft());
+                            return;
+                        }
+                        editing.set(false);
+                        schedule_dismiss(popover, dismiss_gen, editing, over_popover);
+                    }
                 },
-                oninput: move |evt| draft.set(evt.value()),
+                oninput: move |evt| {
+                    draft.set(evt.value());
+                    save_typed(evt.value());
+                },
             }
             if info.is_unresolved() {
                 span { class: "var-popover-add", "Add {token} to" }
@@ -604,18 +631,6 @@ pub(super) fn VarHoverPopover(
                 if !info.is_unresolved() {
                     ScopeBadge { scope: info.scope }
                     span { class: "var-popover-scope-name", title: "{token}", "{scope_label}" }
-                }
-                if !info.is_unresolved() && draft() != info.value {
-                    button {
-                        class: "link-btn",
-                        r#type: "button",
-                        onmousedown: move |evt| evt.prevent_default(),
-                        onclick: {
-                            let mut submit_edit = submit_edit.clone();
-                            move |_| submit_edit(draft())
-                        },
-                        "Save"
-                    }
                 }
                 if let Some(st) = st {
                     button {
