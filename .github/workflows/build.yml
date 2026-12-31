@@ -1,5 +1,6 @@
-# Cross-platform release builds for the Dioxus desktop app (wry/WebView).
-name: Build and Release
+# Windows build of the desktop app (WebView2). The macOS disk image is built on a Mac with
+# `make dmg`; a release needs both files and one SHA256SUMS, so it is published by hand.
+name: Build Windows
 
 on:
   push:
@@ -17,200 +18,34 @@ env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
 jobs:
-  lint:
-    name: Clippy Lint
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          components: clippy
-
-      - name: Cache cargo registry and build
-        uses: swatinem/rust-cache@v2
-
-      - name: Install Linux system dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf
-
-      - name: cargo clippy
-        run: cargo clippy --locked -- -D warnings
-
   build:
-    name: ${{ matrix.label }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-24.04
-            label: Linux
-            binary: putman
-            artifact: putman-linux-x86_64
-          - os: macos-latest
-            label: macOS (Apple Silicon)
-            rust_target: aarch64-apple-darwin
-            binary: putman
-            artifact: putman-macos-arm64
-            dmg: PutMan-macos-arm64.dmg
-          - os: macos-latest
-            label: macOS (Intel)
-            rust_target: x86_64-apple-darwin
-            binary: putman
-            artifact: putman-macos-x86_64
-            dmg: PutMan-macos-x86_64.dmg
-          - os: windows-latest
-            label: Windows
-            binary: putman.exe
-            artifact: putman-windows-x86_64
-
+    name: Windows
+    runs-on: windows-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: ${{ matrix.rust_target || '' }}
 
       - name: Cache cargo registry and build
         uses: swatinem/rust-cache@v2
-
-      # wry (Dioxus desktop): GTK + WebKit; patches/libxdo loads libxdo via dlopen (no libxdo-dev).
-      - name: Install Linux system dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            libwebkit2gtk-4.1-dev \
-            libgtk-3-dev \
-            libayatana-appindicator3-dev \
-            librsvg2-dev \
-            patchelf
 
       - name: cargo build --release
-        shell: bash
-        run: |
-          if [ -n "${{ matrix.rust_target }}" ]; then
-            cargo build --release --locked --target "${{ matrix.rust_target }}"
-          else
-            cargo build --release --locked
-          fi
-
-      - name: Verify Linux binary has no DT_NEEDED libxdo dependency
-        if: runner.os == 'Linux'
-        run: |
-          if readelf -d target/release/putman | grep -qi "libxdo"; then
-            echo "ERROR: Linux putman binary must not have a DT_NEEDED entry for libxdo" >&2
-            exit 1
-          fi
+        run: cargo build --release --locked
 
       - name: cargo test
-        if: matrix.rust_target != 'x86_64-apple-darwin'
         run: cargo test --release --locked
 
-      - name: Stage and archive (Linux)
-        if: runner.os == 'Linux'
-        run: |
-          mkdir -p dist
-          cp "target/release/${{ matrix.binary }}" "dist/${{ matrix.binary }}"
-          tar -czf "dist/${{ matrix.artifact }}.tar.gz" -C dist "${{ matrix.binary }}"
-
-      - name: Stage, package .app, and generate DMG (macOS)
-        if: runner.os == 'macOS'
-        run: |
-          mkdir -p dist
-          BIN_PATH="target/${{ matrix.rust_target }}/release/${{ matrix.binary }}"
-          make dmg-only RELEASE_BIN="${BIN_PATH}"
-          cp target/PutMan.dmg "dist/${{ matrix.dmg }}"
-          cp "${BIN_PATH}" "dist/${{ matrix.binary }}"
-          tar -czf "dist/${{ matrix.artifact }}.tar.gz" -C dist "${{ matrix.binary }}"
-
-      - name: Stage and archive (Windows)
-        if: runner.os == 'Windows'
+      - name: Stage and archive
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path dist | Out-Null
-          Copy-Item "target\release\${{ matrix.binary }}" "dist\${{ matrix.binary }}"
-          Compress-Archive -Path "dist\${{ matrix.binary }}" -DestinationPath "dist\${{ matrix.artifact }}.zip" -Force
+          Copy-Item "target\release\putman.exe" "dist\putman.exe"
+          Compress-Archive -Path "dist\putman.exe" -DestinationPath "dist\putman-windows-x86_64.zip" -Force
 
-      - name: Upload artifact (Linux)
-        if: runner.os == 'Linux'
+      - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}.tar.gz
-
-      - name: Upload artifacts (macOS tar + dmg)
-        if: runner.os == 'macOS'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: |
-            dist/${{ matrix.artifact }}.tar.gz
-            dist/${{ matrix.dmg }}
-
-      - name: Upload artifact (Windows)
-        if: runner.os == 'Windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: ${{ matrix.artifact }}
-          path: dist/${{ matrix.artifact }}.zip
-
-  release:
-    name: GitHub Release
-    needs: build
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - name: Download build artifacts
-        uses: actions/download-artifact@v4
-        with:
-          path: dist
-          pattern: putman-*
-          merge-multiple: true
-
-      - name: Generate SHA256SUMS
-        run: |
-          cd dist
-          sha256sum * > SHA256SUMS
-          cat SHA256SUMS
-
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          files: dist/*
-          body: |
-            ### PutMan Release ${{ github.ref_name }}
-
-            #### 📦 Downloads
-            - **macOS (Apple Silicon)**: `PutMan-macos-arm64.dmg` or `putman-macos-arm64.tar.gz`
-            - **macOS (Intel x86_64)**: `PutMan-macos-x86_64.dmg` or `putman-macos-x86_64.tar.gz`
-            - **Linux (x86_64)**: `putman-linux-x86_64.tar.gz`
-            - **Windows (x86_64)**: `putman-windows-x86_64.zip`
-            - **Checksums**: `SHA256SUMS`
-
-            > **macOS Gatekeeper notice**: PutMan is open-source software without an Apple Developer paid notarization certificate. If macOS shows *"PutMan is damaged and can't be opened"*, remove the download quarantine flag in Terminal:
-            > ```bash
-            > xattr -cr /Applications/PutMan.app
-            > ```
-            >
-            > **Runtime dependencies**:
-            > - **Linux**: Requires `libwebkit2gtk-4.1-0`, `libgtk-3-0`, `libayatana-appindicator3-1`, and `librsvg2-2` (`install.sh` checks & installs these automatically).
-            > - **Windows**: Requires [Microsoft Edge WebView2 Runtime](https://developer.microsoft.com/en-us/microsoft-edge/webview2/) (`install.ps1` checks & installs this automatically).
-          generate_release_notes: true
-          draft: false
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          name: putman-windows-x86_64
+          path: dist/putman-windows-x86_64.zip

@@ -33,7 +33,7 @@ Guidance for AI coding agents working in **PutMan** (`4kpt7w4dpw-hash/Putman`), 
 ## Critical Invariants
 
 1. **Cross-OS compilation**: `keyring` (`apple-native`) is `cfg(target_os = "macos")` only in `Cargo.toml`. Never call `OsKeychainSecrets` directly in shared UI/core code; use `crate::secrets::os_keychain_available()` or gated helpers.
-2. **Linux `libxdo` shim**: Do NOT remove `[patch.crates-io] libxdo` or add `libxdo-dev` back to CI/scripts. `.github/workflows/build.yml` and `scripts/release-local.sh` fail if `readelf -d` finds `DT_NEEDED` for `libxdo`.
+2. **Linux `libxdo` shim**: Do NOT remove `[patch.crates-io] libxdo` or add `libxdo-dev` back to CI/scripts. `scripts/release-local.sh` fails if `readelf -d` finds `DT_NEEDED` for `libxdo`.
 3. **URL query params & fragments**: `RequestBuilder` syncs URL query strings into `draft.params`; `pipeline::build_url` must deduplicate synced params and `request.rs` helpers must preserve `#fragment`.
 4. **Variable highlight overlay**: `.var-highlight-mirror` and `.var-highlight-input` in `assets/styles.css` must keep identical font metrics, padding, border, line-height, and disabled ligatures/kerning (`var_hover.rs` unit test enforces CSS pairing).
-5. **Release checklist**: When bumping version, update `Cargo.toml`, `Cargo.lock`, and `assets/whats_new.json`.
+5. **Release checklist**: When bumping version, update `Cargo.toml`, `Cargo.lock`, and `assets/whats_new.json`. GitHub Actions builds Windows only; build the macOS disk image with `make dmg` and publish both files with one `SHA256SUMS` in the same release, because installed apps update from it.
