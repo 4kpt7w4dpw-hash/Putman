@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="Logo PutMan" width="104">
+<a href="https://4kpt7w4dpw-hash.github.io/Putman/"><img src="docs/img/hero-vi.jpg" alt="Kiểm thử API ngay trên máy. Gửi request, xem phản hồi và chạy collection ngay trên máy tính của bạn. Không cần đăng nhập."></a>
 
 # PutMan
 
@@ -11,8 +11,6 @@ Lấy cảm hứng từ Postman. Viết bằng Rust.
 [**Tải về**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Tính năng](#tính-năng) · [Server riêng cho nhóm](#server-riêng-cho-nhóm) · [Dòng lệnh](#dòng-lệnh) · [English](README.md)
 
 </div>
-
-<img src="docs/img/request.jpg" alt="Một request GET trong PutMan cùng tham số và phản hồi JSON">
 
 ## Tải về
 

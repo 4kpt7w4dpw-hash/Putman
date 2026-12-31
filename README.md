@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/logo.png" alt="PutMan logo" width="104">
+<a href="https://4kpt7w4dpw-hash.github.io/Putman/"><img src="docs/img/hero-en.jpg" alt="Test APIs. Stay local. Send requests, inspect responses and run collections on your desktop. No account required."></a>
 
 # PutMan
 
@@ -15,8 +15,6 @@ Inspired by Postman. Written in Rust.
 [**Download**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Features](#features) · [Team server](#your-own-team-server) · [Command line](#command-line) · [Build from source](#build-from-source) · [Tiếng Việt](README.vi.md)
 
 </div>
-
-<img src="docs/img/request.jpg" alt="A GET request in PutMan with its query parameters and JSON response">
 
 ## Download
 
