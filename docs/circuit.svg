@@ -1,9 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 590" preserveAspectRatio="none" fill="none">
+<svg xmlns="http://www.w3.org/2000/svg" width="3200" height="590" viewBox="-880 0 3200 590" fill="none">
   <defs>
-    <g id="traces" stroke="#548ffb" stroke-width="1.4">
-      <path opacity=".32" d="M0 112h76q8 0 14 6l78 78q6 6 14 6h48M0 260h79q8 0 14 6l143 143q6 6 14 6h119M0 460h64l51-51h65l85 85h120"/>
-      <path opacity=".55" d="M0 180h64l118 118h91l86 86h74M0 340h48l90 90v65l60 60h170"/>
+    <linearGradient id="fade" gradientUnits="userSpaceOnUse" x1="-880" x2="-60">
+      <stop stop-color="#548ffb" stop-opacity="0"/>
+      <stop offset="1" stop-color="#548ffb"/>
+    </linearGradient>
+    <g id="traces" stroke="url(#fade)" stroke-width="1.4">
+      <path opacity=".32" d="M-880 48H-310L-246 112H76q8 0 14 6l78 78q6 6 14 6h48M-880 312H-412L-360 260H79q8 0 14 6l143 143q6 6 14 6h119M-880 548H-260L-172 460H64l51-51h65l85 85h120"/>
+      <path opacity=".55" d="M-880 252H-488L-416 180H64l118 118h91l86 86h74M-880 442H-340L-238 340H48l90 90v65l60 60h170"/>
       <g fill="#e1edff">
+        <circle cx="-246" cy="112" r="4"/><circle cx="-416" cy="180" r="4"/>
+        <circle cx="-340" cy="442" r="4"/><circle cx="-172" cy="460" r="4"/>
         <circle cx="230" cy="202" r="4"/><circle cx="182" cy="298" r="4"/>
         <circle cx="138" cy="495" r="4"/><circle cx="48" cy="340" r="4"/>
       </g>
