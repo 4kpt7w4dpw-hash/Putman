@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PutMan: a fast desktop client for HTTP APIs</title>
-<meta name="description" content="Send HTTP requests, test responses and run collections on macOS, Windows and Linux. No account. Inspired by Postman, written in Rust.">
+<meta name="description" content="Send HTTP requests, test responses and run collections on macOS and Windows. No account. Inspired by Postman, written in Rust.">
 <meta property="og:title" content="PutMan: a fast desktop client for HTTP APIs">
-<meta property="og:description" content="Free for macOS, Windows and Linux. No account needed.">
+<meta property="og:description" content="Free for macOS and Windows. No account needed.">
 <meta property="og:image" content="https://4kpt7w4dpw-hash.github.io/Putman/img/request.jpg">
 <meta property="og:url" content="https://4kpt7w4dpw-hash.github.io/Putman/">
 <link rel="canonical" href="https://4kpt7w4dpw-hash.github.io/Putman/">
@@ -102,7 +102,7 @@ code,pre{font-family:JB,ui-monospace,monospace}
 .two li{padding:12px 0;border-top:1px solid var(--line)}
 .two li:first-child{border-top:0}
 .verbs{display:flex;flex-wrap:wrap;gap:4px 18px;font:700 15px JB,monospace;margin-bottom:18px}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:36px}
 .steps code{font-size:14px;background:var(--soft);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
 .steps p{color:var(--dim);font-size:16px}
 pre{background:#0d1726;color:#e4ecf8;border:1px solid var(--line);border-radius:12px;padding:22px 24px;overflow-x:auto;font-size:15px;line-height:1.7;margin:0}
@@ -362,11 +362,9 @@ pre.in-view:after{
   <p class="sub"><span data-l="en">Free and open source. Pick the file for your computer.</span><span data-l="vi">Miễn phí và mã nguồn mở. Chọn đúng bản cho máy của bạn.</span></p>
   <ul class="dl">
     <li><a data-os="mac-arm" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-arm64.dmg"><span><b>macOS Apple Silicon</b><span class="hint"><span data-l="en">M1 and newer</span><span data-l="vi">Chip M1 trở lên</span></span></span><code>PutMan-macos-arm64.dmg</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
-    <li><a data-os="mac-intel" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-x86_64.dmg"><span><b>macOS Intel</b><span class="hint"><span data-l="en">Macs with an Intel processor</span><span data-l="vi">Mac dùng chip Intel</span></span></span><code>PutMan-macos-x86_64.dmg</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
     <li><a data-os="win" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-windows-x86_64.zip"><span><b>Windows x86_64</b><span class="hint"><span data-l="en">Unzip, then open putman.exe</span><span data-l="vi">Giải nén rồi mở putman.exe</span></span></span><code>putman-windows-x86_64.zip</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
-    <li><a data-os="linux" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-linux-x86_64.tar.gz"><span><b>Linux x86_64</b><span class="hint"><span data-l="en">Needs GTK 3 and WebKitGTK 4.1</span><span data-l="vi">Cần GTK 3 và WebKitGTK 4.1</span></span></span><code>putman-linux-x86_64.tar.gz</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
   </ul>
-  <p class="note"><span data-l="en">Not sure which Mac you have? Open the Apple menu and choose About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Checksums and release notes</a></span><span data-l="vi">Không rõ Mac của bạn dùng chip gì? Mở menu Apple, chọn About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Mã kiểm tra và ghi chú phiên bản</a></span></p>
+  <p class="note"><span data-l="en">The Mac app needs an M1 chip or newer. To check yours, open the Apple menu and choose About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Checksums and release notes</a></span><span data-l="vi">Bản Mac cần chip M1 trở lên. Để xem máy bạn dùng chip gì, mở menu Apple, chọn About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Mã kiểm tra và ghi chú phiên bản</a></span></p>
 </div></section>
 
 <section id="setup"><div class="w">
@@ -375,7 +373,6 @@ pre.in-view:after{
   <div class="steps">
     <div><h3>macOS</h3><p><span data-l="en">Drag PutMan to Applications, then run this in Terminal:</span><span data-l="vi">Kéo PutMan vào Applications, rồi chạy lệnh này trong Terminal:</span><br><code>xattr -cr /Applications/PutMan.app</code></p></div>
     <div><h3>Windows</h3><p><span data-l="en">In the SmartScreen window, choose More info, then Run anyway.</span><span data-l="vi">Ở cửa sổ SmartScreen, chọn More info, rồi Run anyway.</span></p></div>
-    <div><h3>Linux</h3><p><span data-l="en">On Ubuntu or Debian, install the libraries first:</span><span data-l="vi">Trên Ubuntu hoặc Debian, cài thư viện trước:</span><br><code>sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 librsvg2-2</code></p></div>
   </div>
 </div></section>
 
@@ -396,11 +393,11 @@ pre.in-view:after{
   var saved;try{saved=localStorage.getItem('lang')}catch(e){}
   set(saved==='vi'||saved==='en'?saved:((navigator.language||'').indexOf('vi')===0?'vi':'en'));
   b.onclick=function(){var l=root.lang==='vi'?'en':'vi';set(l);try{localStorage.setItem('lang',l)}catch(e){}};
-  // Browsers do not reveal the Mac's processor reliably, so Mac visitors pick it themselves.
-  var ua=navigator.userAgent,os=/iPhone|iPad|Android/.test(ua)?'':/Windows/.test(ua)?'win':/Linux/.test(ua)?'linux':'';
+  // Browsers do not reveal the Mac's processor reliably, so Mac visitors go to the download list.
+  var os=/Windows/.test(navigator.userAgent)?'win':'';
   var a=os&&document.querySelector('[data-os="'+os+'"]');
   if(a){a.classList.add('me');var m=document.getElementById('main');m.href=a.href;
-    m.querySelector('.label').innerHTML=os==='win'?'<span data-l="en">Download for Windows</span><span data-l="vi">Tải cho Windows</span>':'<span data-l="en">Download for Linux</span><span data-l="vi">Tải cho Linux</span>'}
+    m.querySelector('.label').innerHTML='<span data-l="en">Download for Windows</span><span data-l="vi">Tải cho Windows</span>'}
 
   const viewer = document.getElementById('viewer');
   const canvas = viewer.querySelector('.canvas');

@@ -10,7 +10,7 @@ Inspired by Postman. Written in Rust.
 
 [![Release](https://img.shields.io/github/v/release/4kpt7w4dpw-hash/Putman?color=2E7BFF)](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-2E7BFF)](LICENSE)
-![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-555)
+![Platforms](https://img.shields.io/badge/macOS%20%7C%20Windows-555)
 
 [**Download**](https://4kpt7w4dpw-hash.github.io/Putman/) · [Features](#features) · [Team server](#your-own-team-server) · [Command line](#command-line) · [Build from source](#build-from-source) · [Tiếng Việt](README.vi.md)
 
@@ -21,9 +21,7 @@ Inspired by Postman. Written in Rust.
 | System | File |
 |---|---|
 | macOS, Apple Silicon | [PutMan-macos-arm64.dmg](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-arm64.dmg) |
-| macOS, Intel | [PutMan-macos-x86_64.dmg](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-x86_64.dmg) |
 | Windows, x86_64 | [putman-windows-x86_64.zip](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-windows-x86_64.zip) |
-| Linux, x86_64 | [putman-linux-x86_64.tar.gz](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-linux-x86_64.tar.gz) |
 
 Every release includes `SHA256SUMS` so you can check your download.
 
@@ -34,7 +32,6 @@ PutMan is not signed with a paid developer certificate yet, so your system may w
 
 - **macOS:** drag PutMan to Applications, then run `xattr -cr /Applications/PutMan.app` in Terminal.
 - **Windows:** in the SmartScreen window, choose **More info**, then **Run anyway**. PutMan needs the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 already has.
-- **Linux:** install the libraries first. On Ubuntu or Debian: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 librsvg2-2`
 
 </details>
 

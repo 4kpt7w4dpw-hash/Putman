@@ -17,15 +17,12 @@ Lấy cảm hứng từ Postman. Viết bằng Rust.
 | Hệ máy | File |
 |---|---|
 | macOS, Apple Silicon | [PutMan-macos-arm64.dmg](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-arm64.dmg) |
-| macOS, Intel | [PutMan-macos-x86_64.dmg](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-x86_64.dmg) |
 | Windows, x86_64 | [putman-windows-x86_64.zip](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-windows-x86_64.zip) |
-| Linux, x86_64 | [putman-linux-x86_64.tar.gz](https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-linux-x86_64.tar.gz) |
 
 **Mở lần đầu.** PutMan chưa có chứng chỉ nhà phát triển trả phí nên hệ điều hành có thể cảnh báo.
 
 - **macOS:** kéo PutMan vào Applications, rồi chạy `xattr -cr /Applications/PutMan.app` trong Terminal.
 - **Windows:** ở cửa sổ SmartScreen, chọn **More info**, rồi **Run anyway**.
-- **Linux:** cài thư viện trước. Trên Ubuntu hoặc Debian: `sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 librsvg2-2`
 
 ## Tính năng
 
