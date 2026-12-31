@@ -9,7 +9,7 @@
         "title": "Improvements",
         "kind": "feature",
         "items": [
-          "The value of a variable is saved while you type it in the request, without a Save button"
+          "The value of a variable is saved while you type it in the request; there is no Save button to press"
         ]
       },
       {

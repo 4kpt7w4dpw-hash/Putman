@@ -486,7 +486,7 @@ pub(super) fn VarHoverPopover(
         }
     };
     // A known variable is saved while its value is typed. A new one has no place yet: it is added
-    // to the selected scope when the field loses focus.
+    // to the selected scope when the popover closes.
     let save_typed = {
         let info = info.clone();
         move |value: String| {
@@ -501,14 +501,25 @@ pub(super) fn VarHoverPopover(
         }
     };
     let unresolved = info.is_unresolved();
+    let close = {
+        let mut submit_edit = submit_edit.clone();
+        move || {
+            dismiss_gen.set(dismiss_gen() + 1);
+            if unresolved && popover.peek().is_some() && !draft.peek().is_empty() {
+                submit_edit(draft());
+            } else {
+                editing.set(false);
+                popover.set(None);
+            }
+        }
+    };
     rsx! {
         if editing() {
             DismissBackdrop {
                 z_index: 940,
-                on_dismiss: move |_| {
-                    dismiss_gen.set(dismiss_gen() + 1);
-                    editing.set(false);
-                    popover.set(None);
+                on_dismiss: {
+                    let mut close = close.clone();
+                    move |_| close()
                 },
             }
         }
@@ -525,13 +536,12 @@ pub(super) fn VarHoverPopover(
             },
             onkeydown: {
                 let mut submit_edit = submit_edit.clone();
+                let mut close = close.clone();
                 move |evt: Event<KeyboardData>| {
                     match evt.key() {
                         Key::Escape => {
                             evt.prevent_default();
-                            dismiss_gen.set(dismiss_gen() + 1);
-                            editing.set(false);
-                            popover.set(None);
+                            close();
                         }
                         Key::Enter => {
                             evt.prevent_default();
@@ -541,33 +551,40 @@ pub(super) fn VarHoverPopover(
                     }
                 }
             },
-            input {
-                class: "var-popover-input",
-                r#type: if info.scope == VarResolveScope::Vault { "password" } else { "text" },
-                aria_label: "Value of {token}",
-                placeholder: "Enter value",
-                readonly: info.scope == VarResolveScope::Dynamic,
-                value: "{draft()}",
-                onfocus: move |_| {
-                    editing.set(true);
-                    cancel_dismiss(dismiss_gen);
-                },
-                onblur: {
-                    let mut submit_edit = submit_edit.clone();
-                    move |_| {
-                        // Closing the popover also ends here, with nothing left to add.
-                        if unresolved && popover.peek().is_some() && !draft.peek().is_empty() {
-                            submit_edit(draft());
-                            return;
+            // Never written back while typing: a slow frame would drop the keys pressed meanwhile.
+            for info in [info.clone()] {
+                input {
+                    key: "{info.raw}={info.value}",
+                    class: "var-popover-input",
+                    r#type: if info.scope == VarResolveScope::Vault { "password" } else { "text" },
+                    aria_label: "Value of {token}",
+                    placeholder: "Enter value",
+                    readonly: info.scope == VarResolveScope::Dynamic,
+                    initial_value: "{info.value}",
+                    onfocus: move |_| {
+                        editing.set(true);
+                        cancel_dismiss(dismiss_gen);
+                    },
+                    onblur: {
+                        let mut submit_edit = submit_edit.clone();
+                        move |_| {
+                            // Closing the popover also ends here, with nothing left to add.
+                            if unresolved && popover.peek().is_some() && !draft.peek().is_empty() {
+                                submit_edit(draft());
+                                return;
+                            }
+                            editing.set(false);
+                            schedule_dismiss(popover, dismiss_gen, editing, over_popover);
                         }
-                        editing.set(false);
-                        schedule_dismiss(popover, dismiss_gen, editing, over_popover);
-                    }
-                },
-                oninput: move |evt| {
-                    draft.set(evt.value());
-                    save_typed(evt.value());
-                },
+                    },
+                    oninput: {
+                        let save_typed = save_typed.clone();
+                        move |evt| {
+                            draft.set(evt.value());
+                            save_typed(evt.value());
+                        }
+                    },
+                }
             }
             if info.is_unresolved() {
                 span { class: "var-popover-add", "Add {token} to" }
@@ -637,11 +654,13 @@ pub(super) fn VarHoverPopover(
                         class: "link-btn var-popover-all",
                         r#type: "button",
                         onmousedown: move |evt| evt.prevent_default(),
-                        onclick: move |_| {
-                            let mut panel = st.right_panel;
-                            editing.set(false);
-                            popover.set(None);
-                            panel.set(Some(RightPanel::Variables));
+                        onclick: {
+                            let mut close = close.clone();
+                            move |_| {
+                                let mut panel = st.right_panel;
+                                close();
+                                panel.set(Some(RightPanel::Variables));
+                            }
                         },
                         "Variables in request"
                         ActionIcon { name: "arrow-right", size: 12 }
