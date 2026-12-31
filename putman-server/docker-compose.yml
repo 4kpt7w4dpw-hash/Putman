@@ -1,0 +1,27 @@
+services:
+  putman:
+    build: .
+    restart: unless-stopped
+    environment:
+      PUTMAN_SIGNUP: ${PUTMAN_SIGNUP:-invite}
+      PUTMAN_SETUP_CODE: ${PUTMAN_SETUP_CODE:-}
+      PUTMAN_MAX_PUSH_MB: ${PUTMAN_MAX_PUSH_MB:-256}
+    volumes:
+      - putman-data:/data
+
+  # Gets and renews the HTTPS certificate for PUTMAN_DOMAIN.
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy reverse-proxy --from ${PUTMAN_DOMAIN:?Set PUTMAN_DOMAIN in .env} --to putman:8787
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy-data:/data
+    depends_on:
+      - putman
+
+volumes:
+  putman-data:
+  caddy-data:

@@ -1,0 +1,82 @@
+[package]
+name = "putman"
+version = "0.3.0"
+edition = "2021"
+description = "PutMan API Client — Local-first API client with a built-in MCP server, written in Rust"
+license = "MIT"
+readme = "README.md"
+
+[dependencies]
+dioxus = { version = "0.7.10", features = ["desktop"] }
+lucide-dioxus = { version = "3.63.0", features = ["all-icons"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking", "multipart", "socks", "gzip", "deflate", "brotli"] }
+flate2 = "1"
+brotli = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
+uuid = { version = "1", features = ["v4", "serde"] }
+dirs = "6"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std", "serde"] }
+regex = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "sync", "time", "io-util", "process"] }
+boa_engine = "0.20"
+md-5 = "0.10"
+hex = "0.4"
+url = "2"
+bytes = "1"
+futures-util = "0.3"
+tokio-tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+rumqttc = "0.24"
+prost = "0.13"
+prost-types = "0.13"
+hyper = { version = "1", features = ["client", "http1", "http2", "server"] }
+hyper-util = { version = "0.1", features = ["tokio", "client-legacy", "http1", "http2", "server"] }
+http-body-util = "0.1"
+http = "1"
+tower = "0.5"
+base64 = "0.22"
+rfd = "0.15"
+serde_yaml = "0.9"
+hmac = "0.12"
+sha1 = "0.10"
+sha2 = "0.10"
+# JWT signing; rustls already brings this version in.
+ring = "0.17"
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
+webpki-roots = "0.26"
+# Socket.IO client (protocol pane)
+rust_socketio = { version = "0.6", default-features = false, features = ["async"] }
+urlencoding = "2"
+
+# macOS Keychain via Security.framework (keytar-equivalent). Other OS: in-memory fallback.
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "3", default-features = false, features = ["apple-native"] }
+# Run screenshots: WKWebView snapshot (same versions wry already uses).
+objc2 = "0.6"
+block2 = "0.6"
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSData", "NSDictionary", "NSError", "NSString"] }
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSBitmapImageRep", "NSImage", "NSImageRep", "NSResponder", "NSRunningApplication"] }
+objc2-web-kit = { version = "0.3", default-features = false, features = ["std", "block2", "objc2-app-kit", "WKWebView", "WKSnapshotConfiguration"] }
+
+[target.'cfg(target_os = "windows")'.dependencies]
+# Run screenshots: WebView2 CapturePreview.
+webview2-com = "0.38"
+windows = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Com", "Win32_UI_Shell"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+# Run screenshots: WebKitGTK snapshot.
+webkit2gtk = { version = "=2.0.1", features = ["v2_38"] }
+cairo-rs = { version = "0.18", features = ["png"] }
+
+[profile.dev]
+opt-level = 1
+incremental = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+
+[patch.crates-io]
+libxdo = { path = "patches/libxdo" }

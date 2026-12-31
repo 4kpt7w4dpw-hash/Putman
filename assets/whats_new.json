@@ -1,0 +1,752 @@
+[
+  {
+    "version": "0.3.0",
+    "date": "2026-12-31",
+    "headline": "First PutMan release",
+    "summary": "PutMan arrives with a new look and a focus on everyday HTTP work.",
+    "sections": [
+      {
+        "title": "New interface",
+        "kind": "feature",
+        "items": [
+          "Reworked layout, sidebar, tabs and response viewer",
+          "New PutMan logo and app icon"
+        ]
+      },
+      {
+        "title": "Fixes",
+        "kind": "fix",
+        "items": [
+          "The macOS system proxy bypass list is read correctly"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.52",
+    "date": "2026-12-27",
+    "headline": "Run Collection Context Menu, CRUD Layout & Clippy Cleanup",
+    "summary": "Replaced the duplicate collection Runs tab with a Run Collection… context-menu action that opens the full Collection Runner preloaded with the collection and its pinned environment, aligned the CRUD generator fields, and fixed a Rust 1.101 clippy lint.",
+    "sections": [
+      {
+        "title": "Run Collection… Context Menu (#40, #39)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "runner",
+        "action_label": "Open Runner",
+        "items": [
+          "Added Run Collection… to the collection right-click menu to open the full Collection Runner with that collection, its pinned environment, and every request selected (live results, stop, folder scope, timeout, playlists, and data editor)",
+          "Removed the older duplicate Runs tab from Collection Editor (~160 fewer lines), eliminating an unguarded detached background-run path"
+        ]
+      },
+      {
+        "title": "Bug Fixes & Cleanup",
+        "kind": "fix",
+        "credit": "thinhdnn",
+        "items": [
+          "Aligned the Base URL, Resource path, and ID param fields in Collection Overview's Generate REST CRUD Requests card (#37, fixes #38)",
+          "Removed a needless borrow rejected by Rust 1.101 clippy in pipeline.rs (#41)"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.51",
+    "date": "2026-12-24",
+    "headline": "Safer Cloud Sync Switching, Repo Switcher UI & Git Import Fixes",
+    "summary": "Prevents local data loss when switching Git repositories or pulling offline edits, adds a polished Local & Recent Git Repositories card switcher in Settings → Cloud Sync, and preserves inherited auth and empty bodies through Git sync.",
+    "sections": [
+      {
+        "title": "Settings Repo Switcher UI/UX",
+        "kind": "feature",
+        "action": "settings",
+        "action_label": "Open Cloud Sync Settings",
+        "items": [
+          "Redesigned Local & Recent Git Repositories in Settings → Cloud Sync as crisp two-line card rows (.repo-switcher-*) with rounded icon tiles, branch chips, Active badges, and aligned action buttons",
+          "Added a Local Workspace row with a one-click Use Local button and inline repo filter search when 3+ recent repositories exist"
+        ]
+      },
+      {
+        "title": "Safe Cloud Sync & Offline Edits (#34)",
+        "kind": "fix",
+        "items": [
+          "Backed up collections.json, environments.json, vault.json, and snapshot.json to backups/pre-switch-<timestamp>/ before resetting on repo switch",
+          "Deferred wiping local state until switch_git_workspace() succeeds so failed switches (bad URL, offline, auth errors, conflicts) never clear your workspace",
+          "pull_workspace() now exports and commits offline/unsynced local edits (keeping clone-only items) before pull --rebase so Pull merges instead of overwriting"
+        ]
+      },
+      {
+        "title": "Git Import Fixes (#35)",
+        "kind": "fix",
+        "credit": "thinhdnn",
+        "items": [
+          "Requests and folders set to Inherit auth (exported as \"auth\": null) now stay Inherit on import instead of turning into No Auth",
+          "Requests without a body now stay without a body instead of coming back as an empty raw body"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.50",
+    "date": "2026-12-23",
+    "headline": "Saved Runner Playlists, Auto-Chaining Captures & Reliable Auto-Updater",
+    "summary": "Two-column Collection Runner with saved playlists, declarative no-code response captures with 6 new MCP tools, and critical auto-updater fixes for macOS Intel, GitHub rate limits, write-permission detection, and non-silent swap errors across all 3 OSes.",
+    "sections": [
+      {
+        "title": "Reliable Auto-Updater (macOS, Linux & Windows)",
+        "kind": "fix",
+        "items": [
+          "Fixed macOS Intel (x86_64) builds downloading the arm64 DMG instead of PutMan-macos-x86_64.dmg",
+          "Added redirect-based fallback to check_for_updates() so unauthenticated GitHub API rate limits (HTTP 403/429) never block update detection",
+          "Verified target directory writability before exiting so permission-protected installs fall back to opening the installer instead of silently relaunching the old version",
+          "Added update logs ($TMPDIR/putman-updater.log / %TEMP%\\putman-updater.log), macOS backup restore on failure, atomic Linux binary replacement, and Windows copy retries without timeout stdin errors"
+        ]
+      },
+      {
+        "title": "Saved Runner Playlists & Two-Column Split",
+        "kind": "feature",
+        "action": "runner",
+        "action_label": "Open Runner",
+        "items": [
+          "Redesigned Collection Runner selection into a two-column split: left Selected Queue (drag-and-drop, ↑/↓ reorder buttons, remove, open) and right All Requests grouped by folder with inline folder checkboxes and checked/total counts",
+          "New runs start with nothing selected by default on open or collection switch; clicking anywhere on a request row or its checkbox toggles selection",
+          "Save, load, and delete named playlists (RunnerPreset) per collection preserving exact ordered request IDs, iterations, delay, data file, stop-on-error, and persist-vars settings"
+        ]
+      },
+      {
+        "title": "Declarative Auto-Chaining Captures & MCP Tools",
+        "kind": "feature",
+        "action": "request",
+        "action_label": "Open Request",
+        "items": [
+          "Added no-code Capture rules on requests (Body JSONPath/dot-path, Header, or Cookie) that automatically store extracted values in environment variables after each response — standalone and in Collection Runner",
+          "Added one-click Auto-chain button in the JSONPath match bar of Response Viewer to bind the value and save the capture rule directly onto the active request",
+          "Added 6 new MCP tools (putman_list_runner_presets, putman_save_runner_preset, putman_delete_runner_preset, putman_list_captures, putman_upsert_capture, putman_delete_capture) plus optional preset parameter on putman_run_collection"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.49",
+    "date": "2026-12-23",
+    "headline": "Postman Assertions, Dynamic Variables, Timers, MCP Screenshots & Git Asset Sync",
+    "summary": "Massive community update powered by @thinhdnn: full Postman test assertions and dynamic variables, script timers with top-level await, MCP/CLI result screenshots, Git sync for uploaded files, per-run request timeouts, and critical reliability fixes for scripts, Auth headers, failed sends, and body files.",
+    "sections": [
+      {
+        "title": "Full Postman Test Assertions (#25)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "request",
+        "action_label": "Open Request Scripts",
+        "items": [
+          "Expanded pm.expect and pm.response assertions to match Postman/Chai: members, ordered/deep members, include/all/any keys, nested include, closeTo/approximately, string, instanceof, respondTo, change/increase/decrease/by, satisfy, exist, NaN, finite, extensible/sealed/frozen, ownPropertyDescriptor, arguments, and throw(ErrorClass, message)",
+          "Added chainable response assertions including statusCode, statusCodeClass, statusReason, withBody, json, ok, error, accepted, withoutContent, badRequest, unauthorized/unauthorised, forbidden, notFound, notAcceptable, rateLimited, responseTime/responseSize chains, length/lengthOf chains, and jsonSchema validation",
+          "Made response.to non-enumerable so JSON.stringify(pm.response) never triggers assertion getters, and added jsonSchema autocomplete"
+        ]
+      },
+      {
+        "title": "All Postman Dynamic Variables (#23)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "environments",
+        "action_label": "Open Environments",
+        "items": [
+          "Unified dynamic variable generation across request resolution, autocomplete, and pm.variables.replaceIn() in a single source of truth (src/core/dynamic_vars.rs)",
+          "Added 100+ Postman-compatible faker variables covering text/numbers/colors, internet/network, people/jobs, addresses/geo, placeholder images, finance (including mod-97 valid IBANs), business, databases, JS-format dates, files/MIME types, products, grammar, and lorem ipsum",
+          "User-defined variables now sort ahead of dynamic variables in autocomplete, and generated values avoid characters that break JSON bodies"
+        ]
+      },
+      {
+        "title": "Script Timers & Top-Level await (#24)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "request",
+        "action_label": "Open Request Scripts",
+        "items": [
+          "Added setTimeout(fn, ms, ...args) and clearTimeout(id) in the JS sandbox, with proper callback error reporting and job draining before the script exits",
+          "Added top-level await support, clock-polling nap hooks so while (Date.now() < until) loops finish cleanly without tripping loop limits, global _ (lodash) alias, and a quick \"Wait 5s\" snippet button in Pre-request Scripts",
+          "Hardened timer waits with a 60s total budget per script so accidental huge timeouts fail fast instead of hanging, and ignored the word await inside comments and string literals"
+        ]
+      },
+      {
+        "title": "MCP & CLI Result Screenshots (#22, #21)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "runner",
+        "action_label": "Open Runner",
+        "items": [
+          "Added opt-in screenshot capture (none, failed, all) for putman_send_request, putman_execute_http, putman_run_collection, and CLI putman run via --screenshots / --screenshots-dir",
+          "Spawns an unfocused read-only capture window using native WebView snapshots (WKWebView on macOS, WebView2 on Windows, WebKitGTK on Linux) — no screen-recording permission needed and requests are never re-sent",
+          "Returns PNGs inline in MCP responses (up to 4 per call) and saves files to disk; hardened temp capture dirs with 0700 permissions (Unix), RAII job.json cleanup, and stale image draining between calls"
+        ]
+      },
+      {
+        "title": "Git Sync for Uploaded Files (#33)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "settings",
+        "action_label": "Open Cloud Sync Settings",
+        "items": [
+          "Git sync now exports uploaded form-data and binary files referenced under assets/ into the team repo and imports them into teammates' data folders on pull/switch/link",
+          "Preserves conflicting same-name uploads under numbered filenames (e.g. data-1.csv), enforces a 100 MB per-file Git cap, writes .gitattributes (assets/** -text) to prevent CRLF corruption, and blocks path traversal and symlinks",
+          "Hardened file equality checks with 64 KiB streaming comparison instead of loading whole files into RAM"
+        ]
+      },
+      {
+        "title": "Per-Run Request Timeout (#31)",
+        "kind": "feature",
+        "credit": "thinhdnn",
+        "action": "runner",
+        "action_label": "Open Runner",
+        "items": [
+          "Added a Request timeout (ms, 0 = none) override in Collection Runner that applies to every HTTP request in the run without modifying individual requests; leave blank to keep each request's own timeout"
+        ]
+      },
+      {
+        "title": "Bug Fixes",
+        "kind": "fix",
+        "credit": "thinhdnn",
+        "items": [
+          "Collection Runner & CLI now report requests whose pre-request or test script throws as ERROR instead of PASS (#20, fixes #30)",
+          "Auth tab now replaces a hand-typed Authorization header instead of sending both headers (#26, fixes #28)",
+          "Failed sends now preserve the resolved URL/headers/body, report HTTP status + root cause, and keep partial decoded truncated gzip responses with a warning (#27, fixes #29)",
+          "Missing form-data or binary body files now fail the send cleanly instead of sending placeholder text, and Collection Runner / Perf / MCP now pass workspace_root so relative uploads resolve (#32)"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.48",
+    "date": "2026-12-22",
+    "headline": "Side-by-Side Default Layout, Runner Summary Bar & Safe Collection Re-Import",
+    "summary": "Side-by-side layout is now the default for new and upgrading users (with a one-time migration that respects future changes), Collection Runner shows clearer setNextRequest re-run counts with a segmented pass/fail bar, and re-importing collections no longer overwrites requests sharing a URL.",
+    "sections": [
+      {
+        "title": "Layout",
+        "items": [
+          "Side-by-side (col split) is now the default workbench layout for new installs and once for upgrading users",
+          "One-time migration flag (layout_default_migrated) ensures switching back to Top/Bottom is preserved across all future updates"
+        ]
+      },
+      {
+        "title": "Collection Runner (#18)",
+        "items": [
+          "Run summary now distinguishes setNextRequest re-runs from multi-iteration runs (e.g. \"36 runs of 17 request(s) (19 via setNextRequest).\")",
+          "Replaced solid red Pass Rate card with a toned-down segmented green/red pass/fail bar showing counts inside each segment"
+        ]
+      },
+      {
+        "title": "Import & MCP (#19)",
+        "items": [
+          "Prevented requests sharing a method + URL from merging on re-import; each existing request merges at most once per pass while preserving true rename updates",
+          "Fixed putman_import_collection MCP tool to return the real merged collection_id instead of the parsed file's temporary ID"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.47",
+    "date": "2026-12-22",
+    "headline": "Side-by-Side Split Layout, JSON Schema Assertions & History Replay",
+    "summary": "Added a working Top/Bottom ↔ Side-by-Side request/response layout switcher with drag resizing and ⌘⇧L shortcut, JSON Schema contract assertions with auto-inference, history replay & diff actions, ⌘K variable key search, navbar/tab overflow fixes, and cached Docker Linux release builds.",
+    "sections": [
+      {
+        "title": "Layout Switcher",
+        "items": [
+          "Top bar toggle button, View menu item, command palette action, and ⌘⇧L shortcut to switch between Top/Bottom and Side-by-Side layouts",
+          "Fixed split-pane DOM nesting so Request and Response render cleanly in separate grid columns with zoom-safe horizontal drag resizing and double-click reset"
+        ]
+      },
+      {
+        "title": "Testing & History",
+        "items": [
+          "Added JSON Schema contract assertion type (type, required, properties, items, enum, minLength/maxLength, minimum/maximum, pattern) with auto-inference from JSON responses",
+          "Extracted sidebar history into its own module and added one-click Replay and Diff against active response actions"
+        ]
+      },
+      {
+        "title": "UI & Tooling",
+        "items": [
+          "Added unset path variable count badge & amber dot indicators in the Params tab",
+          "Indexed env, collection, and global variable keys in ⌘K command palette",
+          "Fixed navbar/tab truncation (flex-shrink: 0 / white-space: nowrap) and cleaned trailing ellipsis from Tools menu items",
+          "Extracted shared zoom-aware floating menu positioning helper for sidebar and tab context menus",
+          "Added cached Docker Linux builder image (scripts/Dockerfile.linux-builder) for faster 3-OS release builds"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.46",
+    "date": "2026-12-22",
+    "headline": "Path Variables, Exact Variable Hover & Context Menu Positioning",
+    "summary": "Hardened URL path variable extraction and substitution (Postman-style), switched variable hover detection to pixel-exact DOM rects with auto-dismiss on mouse leave, and fixed sidebar context menu viewport clamping/flipping under UI zoom.",
+    "sections": [
+      {
+        "title": "Path Variables",
+        "items": [
+          "Path-only extraction & substitution with exact segment boundaries (:id never corrupts :identity, supports :subscriberID, :key_param, :user-id, and {{baseUrl}} prefixes)",
+          "Separated :param spans from {{var}} template variables so path parameters never shadow environment, collection, or global variables",
+          "Resolved {{var}} expressions inside path parameter values in the request pipeline and always synced path variables from the URL in the Params tab"
+        ]
+      },
+      {
+        "title": "Variable Hover Popover",
+        "items": [
+          "Pixel-exact hover hit detection against rendered .var-highlight-mirror token rects clipped to visible input/textarea bounds",
+          "Popover auto-dismisses cleanly when leaving the variable bounds instead of staying open until clicking elsewhere (edit mode activates only when clicking into the popover input)"
+        ]
+      },
+      {
+        "title": "Sidebar Context Menu",
+        "items": [
+          "Fixed right-click menu positioning at non-100% UI zoom levels with viewport clamping, flip-up near the bottom edge, and scrollable max-height"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.45",
+    "date": "2026-12-22",
+    "headline": "Runner Overhaul, Themed Dropdowns & CRUD Generator",
+    "summary": "Major Collection Runner upgrades with live results, folder tree, inline data editor, and reliable stop; themed dropdown menus across the app; REST CRUD folder generator; appearance settings; and Cloud Sync & import fixes.",
+    "sections": [
+      {
+        "title": "Collection Runner",
+        "items": [
+          "Live results list, accurate step/request counts with setNextRequest loops, and a 10,000 request per-iteration limit",
+          "Multi-folder scope tree, resizable setup pane, inline CSV/JSON data editor (with quoted commas/newlines and preserved quoted whitespace), and auto iteration count",
+          "Reliable Stop across tab switches and pending delays, cancelled requests no longer reported as failures, workspace-switch confirmation, and Arc::ptr_eq guards against stale abandoned runs",
+          "Live Console streaming with millisecond local timestamps and example Todo Demo collection"
+        ]
+      },
+      {
+        "title": "UI & Appearance",
+        "items": [
+          "Replaced native <select> popups with a themed SelectMenu dropdown with flip-up positioning, keyboard navigation, typeahead, and scoped Escape handling",
+          "Added corner radius and UI/monospace font family customization in Settings → Appearance"
+        ]
+      },
+      {
+        "title": "Collections & Import",
+        "items": [
+          "Added Generate REST CRUD Requests on Collection Overview to scaffold GET, GET /:id, POST, PUT /:id, PATCH /:id, and DELETE /:id folders from a resource pattern",
+          "Match ws, wss, and sse as whole words during protocol detection so names like Assertion or News stay HTTP"
+        ]
+      },
+      {
+        "title": "Cloud Sync & Settings",
+        "items": [
+          "Require a remote Git URL when Cloud Sync is enabled (local-only repos without origin still allowed) and show save confirmation toasts",
+          "Removed leftover putman-cloud.git default remote/links so first-time users start with a blank remote URL"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.44",
+    "date": "2026-12-21",
+    "headline": "Custom Request Method Colors",
+    "summary": "Customize HTTP method colors (GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS) from Settings → Appearance, applying across sidebar file labels, tabs, history, and the request builder.",
+    "sections": [
+      {
+        "title": "Appearance",
+        "items": [
+          "Added Request Method Colors section in Settings → Appearance with color pickers, live badge previews, and per-method or full reset",
+          "Applied custom method color overrides across sidebar file labels, tabs, history, tree guides, request builder, command palette, and runner panel"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.43",
+    "date": "2026-12-17",
+    "headline": "Cloud Sync Remote URL Fix",
+    "summary": "Cloud Sync now recognizes SSH and HTTPS URLs pointing to the same repository so git insteadOf rewrites or protocol switches no longer block sync.",
+    "sections": [
+      {
+        "title": "Cloud Sync",
+        "items": [
+          "Normalize git remote URL schemes (HTTPS, SSH, SCP-style git@host:path, and default ports) when verifying clone origin and matching recent repositories"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.42",
+    "date": "2026-12-09",
+    "headline": "Windows Titlebar & Taskbar Icon Fix",
+    "summary": "Set explicit window and taskbar icons on Windows and Linux so running PutMan windows show the PutMan logo in the titlebar corner, Alt+Tab switcher, and unpinned taskbar.",
+    "sections": [
+      {
+        "title": "Desktop & Windows",
+        "items": [
+          "Set explicit window icon (with_window_icon) and Windows taskbar icon (with_taskbar_icon) from embedded 64x64 RGBA icon"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.41",
+    "date": "2026-12-09",
+    "headline": "Maintenance & Stability",
+    "summary": "Under-the-hood reliability, packaging, and maintenance improvements.",
+    "sections": [
+      {
+        "title": "Maintenance",
+        "items": [
+          "General stability and under-the-hood reliability improvements"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.40",
+    "date": "2026-12-08",
+    "headline": "Windows Icon & Clipboard Fix + Wake-from-Sleep Update Checker",
+    "summary": "Embedded the PutMan app icon into Windows executables, fixed all Copy buttons on Windows using native Win32 clipboard, and added randomized background + wake-from-sleep update checks.",
+    "sections": [
+      {
+        "title": "Windows",
+        "items": [
+          "Embedded multi-size PutMan icon (16/32/48/256px) into putman.exe and Start Menu shortcuts",
+          "Fixed Copy response body and all clipboard actions on Windows using native Win32 CF_UNICODETEXT"
+        ]
+      },
+      {
+        "title": "Updates",
+        "items": [
+          "Check for updates on randomized 3–6 hour intervals during long-running sessions",
+          "Trigger wall-clock update check on window focus after sleep/hibernate without duplicate modal popups"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.39",
+    "date": "2026-12-08",
+    "headline": "No Flashing Console Windows on Windows & Window Position Persistence",
+    "summary": "Suppressed transient console windows from background CLI tools on Windows and added persistent window position, size, and maximized state across launches.",
+    "sections": [
+      {
+        "title": "Windows & Desktop",
+        "items": [
+          "Set CREATE_NO_WINDOW on background git, openssl, MCP, and updater child processes on Windows",
+          "Save and restore window position, size, and maximized state across restarts with off-screen monitor recovery"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.38",
+    "date": "2026-12-07",
+    "headline": "Windows GUI Launch Fix (No Extra Console Window)",
+    "summary": "Launching PutMan from Windows File Explorer no longer opens a separate black console window, while CLI and MCP commands (`putman run`, `putman mcp`) continue to attach cleanly to terminal/stdio streams.",
+    "sections": [
+      {
+        "title": "Windows",
+        "items": [
+          "Set Windows GUI subsystem on release builds so double-clicking putman.exe opens only the desktop app",
+          "Attach to parent console for CLI commands while preserving redirected stdin/stdout/stderr handles for `putman mcp` and file redirection"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.37",
+    "date": "2026-12-06",
+    "headline": "Cleaner Workbench UI, Zen Mode & Cross-OS Dependency Checks",
+    "summary": "Decluttered the Response pane and Top/URL bars, added Zen Mode (⌘⇧\\), memoized JSON formatting with debounced search/filter, moved sidebar item actions to right-click, and hardened cross-OS installers.",
+    "sections": [
+      {
+        "title": "UI & Performance",
+        "items": [
+          "Consolidated Response Body into Pretty/Raw/Preview segmented pills, added tab counts, and moved secondary actions into a compact ⋯ menu",
+          "Added centered ⌘K search pill in TopBar, compact cURL/code split button and Save indicator in URL bar, and Zen Mode (⌘⇧\\)",
+          "Memoized Pretty JSON rendering and debounced response search/JSONPath filtering; removed inline sidebar hover buttons in favor of right-click and fixed context menu stacking"
+        ]
+      },
+      {
+        "title": "Installers & Build Tooling",
+        "items": [
+          "Added cross-OS dependency preflight checks and auto-installers (scripts/check-deps.sh, scripts/check-deps.ps1, install.sh, install.ps1) with structured error logging"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.36",
+    "date": "2026-12-06",
+    "headline": "MCP Policy Guardrails, Agent Onboarding & Mock Fault Injection",
+    "summary": "Added YAML/CLI policy guardrails for the MCP server, `putman agent init` for repo onboarding, latency/error fault injection in the local mock server, and updated docs/SEO.",
+    "sections": [
+      {
+        "title": "AI Agents & MCP",
+        "items": [
+          "MCP policy guardrails (.putman/policy.yaml, PUTMAN_MCP_POLICY, and `putman mcp --read-only`) with host allow/deny lists, method blocks, and tool restrictions",
+          "New `putman agent init` command to generate/update AGENTS.md and CLAUDE.md with workspace collections, environment keys, and CLI/MCP quickstart"
+        ]
+      },
+      {
+        "title": "Mock Server & Docs",
+        "items": [
+          "Added latency (`delay_ms`) and probabilistic error (`error_rate`, `error_status`, `error_body`) fault injection to the local mock server and `putman_start_mock`",
+          "Updated web docs, sitemap/robots, and release metadata to v0.2.36"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.35",
+    "date": "2026-12-03",
+    "headline": "OAuth2 PKCE & Device Code, OS Keychain Vault, HAR Export & Bug Fixes",
+    "summary": "Added OAuth2 PKCE (S256), Device Code flow & auto-refresh, OS Keychain vault backing, HAR 1.2 Timeline export, and fixed query param duplication, variable-field caret drift, and Arch Linux libxdo startup.",
+    "sections": [
+      {
+        "title": "Auth, Vault & Sharing",
+        "items": [
+          "OAuth2 PKCE (S256), Device Authorization (Device Code) flow, expiry tracking, and automatic token refresh before send",
+          "OS Keychain vault backing in Vars -> Vault with one-click Local -> Keychain migration",
+          "Copy HAR and Export HAR (1.2) in Response -> Timeline with sensitive auth/cookie headers redacted"
+        ]
+      },
+      {
+        "title": "Bug Fixes (#4, #5, #6)",
+        "items": [
+          "Fixed duplicated query parameters when sending requests after URL <-> Params sync (#6)",
+          "Aligned {{variable)) highlight mirror and input typography/padding + scroll sync so the caret tracks text accurately (#5)",
+          "Replaced hard libxdo.so.3 linkage on Linux with runtime dlopen shim supporting libxdo.so.4 (Arch Linux), libxdo.so.3, or Wayland-only systems (#4)"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.34",
+    "date": "2026-12-02",
+    "headline": "Browser-Style Tab & Navigation Shortcuts",
+    "summary": "Added global capture-phase browser shortcuts so Cmd/Ctrl+W, Cmd/Ctrl+T, Cmd/Ctrl+L, tab cycling, and Send/Save work reliably regardless of focus.",
+    "sections": [
+      {
+        "title": "Keyboard Shortcuts",
+        "items": [
+          "Cmd/Ctrl+W closes the active tab (or open stage page); Cmd/Ctrl+T opens a new request tab",
+          "Cmd/Ctrl+L focuses and selects the URL bar; Cmd/Ctrl+R or Cmd/Ctrl+Enter sends/cancels the request; Cmd/Ctrl+S saves",
+          "Ctrl+Tab / Ctrl+Shift+Tab, Cmd/Ctrl+Shift+[ / ], Cmd/Ctrl+Alt+Left/Right, and Cmd/Ctrl+1..9 switch tabs"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.33",
+    "date": "2026-12-02",
+    "headline": "Toolbar Menu Fix & UI Polish",
+    "summary": "Fixed top-bar File/Tools/View/Cloud dropdown menu clicks blocked by portal layer stacking context.",
+    "sections": [
+      {
+        "title": "UI Fixes",
+        "items": [
+          "Removed .app-portal-layer z-index stacking context so top-bar dropdown menus render above their dismiss backdrop and remain clickable"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.32",
+    "date": "2026-12-02",
+    "headline": "VS Code Theme Import, Modal Focus Isolation & UI Fixes",
+    "summary": "Separated CSS color & theme tokens with light-mode fixes, added VS Code theme import inside the Theme Selector, enforced strict modal focus priority, and fixed theme persistence & editor/URL layout bugs.",
+    "sections": [
+      {
+        "title": "Themes & Light Mode",
+        "items": [
+          "Import VS Code color themes (.json / .jsonc) directly from the Theme Selector menu, Settings, or Command Palette",
+          "Extracted base tokens (colors.css) & built-in palettes (themes.css) and fixed light-mode contrast across Settings, Undo/Redo, Modals, & Code Editors",
+          "Fixed selected theme persistence across restarts (including GitHub Light / GitHub Dark HC) and workspace switches"
+        ]
+      },
+      {
+        "title": "UI, Modals & Editor Fixes",
+        "items": [
+          "Priority modal isolation: opening any modal or Command Palette blocks background interaction until dismissed",
+          "Added adjustable height (+/- controls & drag handle) for JSON & code editors plus Beautify JSON error feedback",
+          "Fixed URL & KV variable highlight clipping and restored full-width/height row-oriented Request/Response layout"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.30",
+    "date": "2026-11-30",
+    "headline": "NL Command Palette, 4xx/5xx Diagnose & Fix & GraphQL Explorer",
+    "summary": "Added natural-language request search in Command Palette, 1-click 4xx/5xx response diagnosis & fixes, GraphQL Schema Explorer, Homebrew cask updates, and desktop UI polish.",
+    "sections": [
+      {
+        "title": "Productivity & Diagnostics",
+        "items": [
+          "Natural-language request search in Command Palette (Cmd/Ctrl+K) and 4xx/5xx Diagnose & Fix suggestions in Response Viewer",
+          "Built-in GraphQL Schema Explorer and desktop polish across dropdowns, Pretty selection, gRPC, & Docs tabs",
+          "Updated Homebrew cask, GitHub Sponsors/Solana links, and install.sh tag resolution"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.29",
+    "date": "2026-11-29",
+    "headline": "Local 3-OS Release Pipeline & Updated Install Docs",
+    "summary": "Added local macOS/Linux/Windows cross-release pipeline, updated README & website screenshots, and fixed install download links.",
+    "sections": [
+      {
+        "title": "Distribution & Docs",
+        "items": [
+          "Updated README and putman website with new Workbench, Socket Deck, Team Git, Environments, and Runner screenshots",
+          "Fixed direct download links and SHA256SUMS pointers across docs/index.html and docs/docs.html",
+          "Added scripts/release-local.sh for local macOS, Linux (Docker), and Windows (cargo-xwin) release builds"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.28",
+    "date": "2026-11-29",
+    "headline": "Light Mode Polish, Slash-Path Command Palette & Hover Fixes",
+    "summary": "Fixed light-mode console & empty-state contrast, Send button hover specificity, URL variable hover bounds, and added slash-path request search in Command Palette.",
+    "sections": [
+      {
+        "title": "UI & UX Improvements",
+        "items": [
+          "Command Palette (Cmd/Ctrl+K): type a slash path like col/folder/request (e.g. hakki/admin/login) to search and jump straight to matching requests",
+          "Light mode fixes: theme-aware Console bar/body/log levels and .app-shell alias propagation for Ready to Send & keyboard shortcut chips",
+          "Fixed Send/Primary button hover specificity and light-mode hover contrast across Theme Menu, Runner, Code Actions, and Team tabs",
+          "Fixed URL bar variable hover popover so it only opens when hovering over the {{variable)) text itself"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.27",
+    "date": "2026-11-29",
+    "headline": "UI Polish: Crisp Lucide Icons & Button Contrast Fixes",
+    "summary": "Replaced tiny Unicode glyphs with crisp Lucide icon pack icons, fixed light-on-light secondary/disabled button contrast, and cleaned up the top bar.",
+    "sections": [
+      {
+        "title": "UI & Styling Fixes",
+        "items": [
+          "Fixed global .btn, .btn-secondary, .btn-sm, .btn-tag, and :disabled button styling & contrast (OpenAPI Sync, Swagger UI export, Settings, What's New, Response viewer)",
+          "Added missing CSS compatibility variables (--bg-surface, --surface-2, --accent-fg, etc.) for consistent dark/theme rendering",
+          "Replaced tiny inline +, ×, ✕, arrow, and chevron glyphs across Console, Tabs, Sidebar, Top Bar, Modals, Request Builder, Runner, and Env Diff with Lucide ActionIcons",
+          "Removed misplaced New Session Window icon button next to Vars (remains available in the File menu)"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.26",
+    "date": "2026-11-24",
+    "headline": "Post-Update What's New Stage Tab",
+    "summary": "Automatically opens a dedicated What's New tab in the main workbench after updating PutMan, detailing new features, fixes, and quick links.",
+    "sections": [
+      {
+        "title": "New Features",
+        "items": [
+          "What's New stage tab opens automatically after finishing an update (tracked via last_seen_version in settings)",
+          "Version timeline lets you browse recent PutMan releases offline plus load live GitHub Release Notes on demand",
+          "Quick-launch shortcuts to jump straight into Settings, Environments, Runner, and Lint",
+          "Command Palette (Cmd/Ctrl+K) command: What's New / Release Notes"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.25",
+    "date": "2026-11-24",
+    "headline": "Full MCP Collection, Folder & Request Management",
+    "summary": "AI agents connected via PutMan MCP can now create, edit, rename, move, reorder, duplicate, and sort collections, folders, and requests.",
+    "sections": [
+      {
+        "title": "MCP Server",
+        "items": [
+          "putman_create_collection & putman_update_collection — manage name, description, favorite, icon, color, scripts, and auth",
+          "putman_update_folder — edit folder name, description, pre_request_script, test_script, and auth",
+          "putman_rename_item — rename any collection, folder, or request by UUID, name, or Parent/Child path",
+          "putman_move_item — reparent folders/requests across or within collections, reorder before a sibling or at a 0-based position",
+          "putman_duplicate_item — deep-clone collections, folders, or requests in-place with fresh IDs",
+          "putman_sort_collection — sort folders, collections, or all collections (folders_first_asc, name_asc/desc, method_order, etc.)",
+          "putman_create_folder now accepts optional position index"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.24",
+    "date": "2026-11-24",
+    "headline": "Virtualized Large Lists, Git Switch Guard & Conflict Line Diff",
+    "summary": "Smoother scrolling on large collections/diffs, safer Git repo switching, and line-by-line conflict inspection.",
+    "sections": [
+      {
+        "title": "Performance & UI",
+        "items": [
+          "Virtualized Runner, Environment Diff, and Lint lists (>100 rows) for snappy rendering on huge workspaces",
+          "Clickable active Git repo + branch pill in the top bar",
+          "Conflict Resolver now supports Line Diff and Side-by-Side view toggles"
+        ]
+      },
+      {
+        "title": "Cloud Sync & Stability",
+        "items": [
+          "Git repo switch guard confirms before discarding dirty tabs or uncommitted changes",
+          "Fixed Windows path sanitization in cloud sync multi-user workspace initialization"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.23",
+    "date": "2026-11-24",
+    "headline": "Stage Tabs for Runner, Performance, Team & Lint",
+    "summary": "Moved workspace tools out of cramped modals into full-width main stage tabs with improved split layouts.",
+    "sections": [
+      {
+        "title": "Workspace Stage",
+        "items": [
+          "Runner, Performance, Team Activity, and Lint now open as closable main stage tabs",
+          "Runner Execution Sequence fills the right pane pre-run with Results / Execution Sequence switcher",
+          "Environments Diff & Drift fills full stage height with a draggable Baseline/Target column resizer"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.22",
+    "date": "2026-11-24",
+    "headline": "Environments Stage Tab & Z-Index Layering",
+    "summary": "Dedicated Environments & Vault stage tab plus strict modal/palette/toast z-index hierarchy.",
+    "sections": [
+      {
+        "title": "UI & Cloud Sync",
+        "items": [
+          "Environments & Vault moved into main stage tab strip (supports close button, middle-click, Cmd/Ctrl+W)",
+          "Strict z-index hierarchy across top bar, modals, Command Palette, confirms, and toasts",
+          "Remote URL comparison ignores embedded userinfo credentials so token-authenticated origins match cleanly"
+        ]
+      }
+    ]
+  },
+  {
+    "version": "0.2.21",
+    "date": "2026-11-24",
+    "headline": "Per-Remote Git Sync Isolation & Script/Editor Fixes",
+    "summary": "Isolated clone directories per Git remote, Recent Git Repositories switcher, and smoother code editing.",
+    "sections": [
+      {
+        "title": "Cloud Sync & Runtime",
+        "items": [
+          "Per-remote isolated clone directories under cloud-repos/<slug>-<hash8> + Recent Git Repositories MRU switcher",
+          "Auto-detects remote default branch via git ls-remote --symref",
+          "Post-response scripts now receive resolved & comment-stripped request body/headers",
+          "Fixed WebKit Enter/Tab scroll jumps and autocomplete Enter handling in code editors"
+        ]
+      }
+    ]
+  }
+]

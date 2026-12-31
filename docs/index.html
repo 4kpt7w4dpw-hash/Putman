@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PutMan: a fast desktop client for HTTP APIs</title>
+<meta name="description" content="Send HTTP requests, test responses and run collections on macOS, Windows and Linux. No account. Inspired by Postman, written in Rust.">
+<meta property="og:title" content="PutMan: a fast desktop client for HTTP APIs">
+<meta property="og:description" content="Free for macOS, Windows and Linux. No account needed.">
+<meta property="og:image" content="https://4kpt7w4dpw-hash.github.io/Putman/img/request.jpg">
+<meta property="og:url" content="https://4kpt7w4dpw-hash.github.io/Putman/">
+<link rel="canonical" href="https://4kpt7w4dpw-hash.github.io/Putman/">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Inter;src:url(fonts/Inter-Variable.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:JB;src:url(fonts/JetBrainsMono-Variable.woff2) format("woff2");font-weight:100 800;font-display:swap}
+:root{color-scheme:light dark;--bg:#fff;--soft:#f3f6fb;--ink:#101828;--dim:#516074;--line:#dbe2ec;--blue:#1557d6;--on:#fff;--sun:#ffc53d;--get:#0b7a43;--post:#936400;--put:#1557d6;--del:#b3261e}
+@media(prefers-color-scheme:dark){:root{--bg:#0d1320;--soft:#151d2d;--ink:#eef2f9;--dim:#a3b0c4;--line:#283449;--blue:#7fabff;--on:#0a1630;--get:#5fd39a;--post:#f2c04f;--put:#7fabff;--del:#ff9088}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html[lang=vi] body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+html[lang=en] [data-l=vi],html[lang=vi] [data-l=en]{display:none}
+.w{max-width:1120px;margin:0 auto;padding:0 24px}
+a{color:var(--blue)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:3px;border-radius:6px}
+header .w{display:flex;align-items:center;gap:24px;height:72px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:inherit;text-decoration:none;margin-right:auto}
+.brand img{width:32px;height:32px}
+header a:not(.brand){color:var(--dim);text-decoration:none;font-size:15px}
+header a:not(.brand):hover{color:var(--ink)}
+#lang{font:inherit;font-size:15px;color:var(--ink);background:none;border:1px solid var(--line);border-radius:8px;padding:5px 11px;cursor:pointer}
+.hero{padding:56px 0 72px}
+h1{font-size:clamp(38px,6.2vw,68px);line-height:1.04;letter-spacing:-.035em;margin:0 0 22px;font-weight:750;max-width:15ch;text-wrap:balance}
+.lead{font-size:20px;color:var(--dim);max-width:56ch;margin:0 0 30px}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-bottom:52px}
+.btn{display:inline-block;background:var(--blue);color:var(--on);font-weight:650;text-decoration:none;padding:14px 24px;border-radius:10px}
+.btn:hover{filter:brightness(1.08)}
+.shot{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 60px -28px rgba(16,40,90,.45)}
+section{padding:76px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(28px,3.6vw,40px);line-height:1.14;letter-spacing:-.025em;margin:0 0 14px;font-weight:700;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 14px}
+.sub{color:var(--dim);max-width:60ch;margin-bottom:34px}
+.dl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.dl a{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:6px 26px;padding:21px 24px;text-decoration:none;color:inherit}
+.dl li+li a{border-top:1px solid var(--line)}
+.dl a:hover{background:var(--soft)}
+.dl b{font-size:19px;font-weight:650}
+.dl .hint{display:block;font-size:15px;color:var(--dim)}
+.dl code{color:var(--dim);font-size:14px}
+.dl .go{color:var(--blue);font-weight:650}
+.dl .me{background:var(--soft);box-shadow:inset 4px 0 0 var(--sun)}
+.note{margin-top:20px;font-size:15px;color:var(--dim)}
+code,pre{font-family:JB,ui-monospace,monospace}
+.two{display:grid;grid-template-columns:5fr 7fr;gap:52px;align-items:center}
+.two.flip{grid-template-columns:7fr 5fr}
+.two ul{margin:0;padding:0;list-style:none}
+.two li{padding:12px 0;border-top:1px solid var(--line)}
+.two li:first-child{border-top:0}
+.verbs{display:flex;flex-wrap:wrap;gap:4px 18px;font:700 15px JB,monospace;margin-bottom:18px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.steps code{font-size:14px;background:var(--soft);padding:2px 6px;border-radius:5px;overflow-wrap:anywhere}
+.steps p{color:var(--dim);font-size:16px}
+pre{background:#0d1726;color:#e4ecf8;border:1px solid var(--line);border-radius:12px;padding:22px 24px;overflow-x:auto;font-size:15px;line-height:1.7;margin:0}
+pre i{font-style:normal;color:#7ddba9}
+footer{border-top:1px solid var(--line);padding:36px 0 52px;color:var(--dim);font-size:15px}
+footer p{max-width:75ch}
+@media(max-width:820px){.two,.two.flip,.steps{grid-template-columns:1fr;gap:30px}.two.flip>img{order:2}.hero{padding-top:32px}section{padding:56px 0}.dl a{grid-template-columns:1fr auto}.dl code{grid-row:2;grid-column:1/-1;overflow-wrap:anywhere}header .hide{display:none}}
+</style>
+</head>
+<body>
+<header><div class="w">
+  <a class="brand" href="./"><img src="logo.svg" alt="">PutMan</a>
+  <a class="hide" href="#features"><span data-l="en">Features</span><span data-l="vi">Tính năng</span></a>
+  <a class="hide" href="#download"><span data-l="en">Download</span><span data-l="vi">Tải về</span></a>
+  <a href="https://github.com/4kpt7w4dpw-hash/Putman">GitHub</a>
+  <button id="lang" type="button" aria-label="Switch to Vietnamese">VI</button>
+</div></header>
+
+<main>
+<div class="hero"><div class="w">
+  <h1><span data-l="en">Test your HTTP APIs without signing in.</span><span data-l="vi">Kiểm thử HTTP API, không cần đăng nhập.</span></h1>
+  <p class="lead"><span data-l="en">PutMan is a desktop app for sending requests, checking responses and running collections. It is inspired by Postman, written in Rust, and keeps your work on your own computer.</span><span data-l="vi">PutMan là ứng dụng máy tính để gửi request, kiểm tra phản hồi và chạy collection. PutMan lấy cảm hứng từ Postman, viết bằng Rust và lưu dữ liệu ngay trên máy bạn.</span></p>
+  <div class="cta">
+    <a class="btn" id="main" href="#download"><span data-l="en">Download PutMan</span><span data-l="vi">Tải PutMan</span></a>
+    <a href="#download" id="other"><span data-l="en">All downloads</span><span data-l="vi">Xem mọi bản tải</span></a>
+  </div>
+  <img class="shot" src="img/request.jpg" width="1280" height="834" alt="PutMan showing a GET request, its query parameters and a formatted JSON response">
+</div></div>
+
+<section id="download"><div class="w">
+  <h2><span data-l="en">Download</span><span data-l="vi">Tải về</span></h2>
+  <p class="sub"><span data-l="en">Free and open source. Pick the file for your computer.</span><span data-l="vi">Miễn phí và mã nguồn mở. Chọn đúng bản cho máy của bạn.</span></p>
+  <ul class="dl">
+    <li><a data-os="mac-arm" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-arm64.dmg"><span><b>macOS Apple Silicon</b><span class="hint"><span data-l="en">M1 and newer</span><span data-l="vi">Chip M1 trở lên</span></span></span><code>PutMan-macos-arm64.dmg</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
+    <li><a data-os="mac-intel" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/PutMan-macos-x86_64.dmg"><span><b>macOS Intel</b><span class="hint"><span data-l="en">Macs with an Intel processor</span><span data-l="vi">Mac dùng chip Intel</span></span></span><code>PutMan-macos-x86_64.dmg</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
+    <li><a data-os="win" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-windows-x86_64.zip"><span><b>Windows x86_64</b><span class="hint"><span data-l="en">Unzip, then open putman.exe</span><span data-l="vi">Giải nén rồi mở putman.exe</span></span></span><code>putman-windows-x86_64.zip</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
+    <li><a data-os="linux" href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest/download/putman-linux-x86_64.tar.gz"><span><b>Linux x86_64</b><span class="hint"><span data-l="en">Needs GTK 3 and WebKitGTK 4.1</span><span data-l="vi">Cần GTK 3 và WebKitGTK 4.1</span></span></span><code>putman-linux-x86_64.tar.gz</code><span class="go"><span data-l="en">Download</span><span data-l="vi">Tải về</span></span></a></li>
+  </ul>
+  <p class="note"><span data-l="en">Not sure which Mac you have? Open the Apple menu and choose About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Checksums and release notes</a></span><span data-l="vi">Không rõ Mac của bạn dùng chip gì? Mở menu Apple, chọn About This Mac. <a href="https://github.com/4kpt7w4dpw-hash/Putman/releases/latest">Mã kiểm tra và ghi chú phiên bản</a></span></p>
+</div></section>
+
+<section><div class="w">
+  <h2><span data-l="en">Opening it for the first time</span><span data-l="vi">Mở lần đầu</span></h2>
+  <p class="sub"><span data-l="en">PutMan does not have a paid developer certificate yet, so your system may show a warning.</span><span data-l="vi">PutMan chưa có chứng chỉ nhà phát triển trả phí nên hệ điều hành có thể hiện cảnh báo.</span></p>
+  <div class="steps">
+    <div><h3>macOS</h3><p><span data-l="en">Drag PutMan to Applications, then run this in Terminal:</span><span data-l="vi">Kéo PutMan vào Applications, rồi chạy lệnh này trong Terminal:</span><br><code>xattr -cr /Applications/PutMan.app</code></p></div>
+    <div><h3>Windows</h3><p><span data-l="en">In the SmartScreen window, choose More info, then Run anyway.</span><span data-l="vi">Ở cửa sổ SmartScreen, chọn More info, rồi Run anyway.</span></p></div>
+    <div><h3>Linux</h3><p><span data-l="en">On Ubuntu or Debian, install the libraries first:</span><span data-l="vi">Trên Ubuntu hoặc Debian, cài thư viện trước:</span><br><code>sudo apt install libwebkit2gtk-4.1-0 libgtk-3-0 libayatana-appindicator3-1 librsvg2-2</code></p></div>
+  </div>
+</div></section>
+
+<section id="features"><div class="w two">
+  <div>
+    <h2><span data-l="en">Everything a request needs</span><span data-l="vi">Đủ mọi thứ cho một request</span></h2>
+    <div class="verbs"><span style="color:var(--get)">GET</span><span style="color:var(--post)">POST</span><span style="color:var(--put)">PUT</span><span style="color:var(--put)">PATCH</span><span style="color:var(--del)">DELETE</span></div>
+    <ul>
+      <li><span data-l="en">JSON, form-data, URL-encoded, binary and GraphQL bodies</span><span data-l="vi">Body JSON, form-data, URL-encoded, file nhị phân và GraphQL</span></li>
+      <li><span data-l="en">Bearer, Basic, API key, Digest, OAuth, JWT and AWS Signature</span><span data-l="vi">Xác thực Bearer, Basic, API key, Digest, OAuth, JWT và AWS Signature</span></li>
+      <li><span data-l="en">Variables per environment, collection or everywhere</span><span data-l="vi">Biến theo environment, collection hoặc dùng chung</span></li>
+      <li><span data-l="en">Code snippets for cURL and six languages</span><span data-l="vi">Sinh code mẫu cho cURL và sáu ngôn ngữ</span></li>
+    </ul>
+  </div>
+  <img class="shot" src="img/post.jpg" width="1280" height="834" loading="lazy" alt="A POST request with a JSON body and a 201 Created response">
+</div></section>
+
+<section><div class="w two flip">
+  <img class="shot" src="img/tests.jpg" width="1280" height="834" loading="lazy" alt="A JavaScript test script with two passing results">
+  <div>
+    <h2><span data-l="en">Write tests you already know</span><span data-l="vi">Viết test theo cách quen thuộc</span></h2>
+    <p><span data-l="en">Scripts run before and after each request, in JavaScript, with the <code>pm.*</code> API. Import your Postman collections and keep their scripts.</span><span data-l="vi">Script JavaScript chạy trước và sau mỗi request, dùng API <code>pm.*</code>. Bạn nhập collection từ Postman vào là script đi theo.</span></p>
+    <p><span data-l="en">PutMan also imports OpenAPI 3, HAR, Bruno and cURL.</span><span data-l="vi">PutMan cũng nhập được OpenAPI 3, HAR, Bruno và cURL.</span></p>
+  </div>
+</div></section>
+
+<section><div class="w two">
+  <div>
+    <h2><span data-l="en">Run the whole collection</span><span data-l="vi">Chạy cả collection một lượt</span></h2>
+    <p><span data-l="en">Choose the requests, set the iterations, add a data file and see what passed. Save the report as JSON, JUnit or HTML.</span><span data-l="vi">Chọn request, đặt số lượt, thêm file dữ liệu và xem kết quả. Lưu báo cáo dạng JSON, JUnit hoặc HTML.</span></p>
+    <p><span data-l="en">The same runs work in a terminal or CI:</span><span data-l="vi">Chạy được cả trong terminal và CI:</span></p>
+    <pre><i>$</i> putman run collection.json</pre>
+  </div>
+  <img class="shot" src="img/runner.jpg" width="1280" height="834" loading="lazy" alt="Collection Runner report: 8 requests and 13 of 13 assertions passed">
+</div></section>
+</main>
+
+<footer><div class="w">
+  <p><a href="https://github.com/4kpt7w4dpw-hash/Putman">GitHub</a> · <a href="https://github.com/4kpt7w4dpw-hash/Putman/issues"><span data-l="en">Report a problem</span><span data-l="vi">Báo lỗi</span></a> · <a href="https://github.com/4kpt7w4dpw-hash/Putman/blob/main/LICENSE"><span data-l="en">MIT license</span><span data-l="vi">Giấy phép MIT</span></a></p>
+  <p><span data-l="en">PutMan is an independent project. It is not affiliated with or endorsed by Postman, Inc.</span><span data-l="vi">PutMan là dự án độc lập, không liên kết với Postman, Inc. và không được công ty này bảo trợ.</span></p>
+</div></footer>
+<script>
+(function(){
+  var root=document.documentElement,b=document.getElementById('lang');
+  function set(l){root.lang=l;b.textContent=l==='vi'?'EN':'VI';b.setAttribute('aria-label',l==='vi'?'Switch to English':'Chuyển sang tiếng Việt')}
+  var saved;try{saved=localStorage.getItem('lang')}catch(e){}
+  set(saved||((navigator.language||'').indexOf('vi')===0?'vi':'en'));
+  b.onclick=function(){var l=root.lang==='vi'?'en':'vi';set(l);try{localStorage.setItem('lang',l)}catch(e){}};
+  // Browsers do not reveal the Mac's processor reliably, so Mac visitors pick it themselves.
+  var ua=navigator.userAgent,os=/iPhone|iPad|Android/.test(ua)?'':/Windows/.test(ua)?'win':/Linux/.test(ua)?'linux':'';
+  var a=os&&document.querySelector('[data-os="'+os+'"]');
+  if(a){a.classList.add('me');var m=document.getElementById('main');m.href=a.href;
+    m.innerHTML=os==='win'?'<span data-l="en">Download for Windows</span><span data-l="vi">Tải cho Windows</span>':'<span data-l="en">Download for Linux</span><span data-l="vi">Tải cho Linux</span>'}
+})();
+</script>
+</body>
+</html>

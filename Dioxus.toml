@@ -1,0 +1,11 @@
+[application]
+name = "PutMan"
+default_platform = "desktop"
+out_dir = "dist"
+asset_dir = "assets"
+
+[web.app]
+title = "PutMan"
+
+[desktop]
+title = "PutMan"
